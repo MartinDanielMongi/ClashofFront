@@ -6,6 +6,20 @@ function actionToken(name) {
     new URLSearchParams(location.hash.slice(1)).get(name) || new URLSearchParams(location.search).get(name) || ''
   );
 }
+
+function formatPlayerTag(event) {
+  const input = event.currentTarget;
+  const raw = input.value;
+  const tag = raw.trim().toUpperCase();
+  const formatted = tag ? '#' + tag.replace(/^#+/, '') : '';
+  if (formatted !== raw) {
+    const caret = Math.max(1, input.selectionStart + formatted.length - raw.length);
+    input.value = formatted;
+    input.setSelectionRange(caret, caret);
+  }
+  input.setCustomValidity('');
+}
+
 export default function Account({ open, onClose, onReset }) {
   const dialog = useRef(null);
   const { user, setUser, ready, setActionPending } = useAuth();
@@ -282,7 +296,7 @@ export default function Account({ open, onClose, onReset }) {
               <p>
                 {user.playerTag
                   ? 'Jugador vinculado: ' + user.playerTag
-                  : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil y el token de API en Ajustes → Más ajustes → Token de API → Mostrar.'}
+                  : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil del juego (por ejemplo, #2P8YQ9LG). Para ver el token, andá a Ajustes → Más ajustes → Token de API → Mostrar.'}
               </p>
               {!user.playerTag && (
                 <form
@@ -306,7 +320,20 @@ export default function Account({ open, onClose, onReset }) {
                 >
                   <label>
                     Tag del jugador
-                    <input name="tag" placeholder="#TAG" required maxLength={16} />
+                    <input
+                      name="tag"
+                      placeholder="#2P8YQ9LG"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      required
+                      maxLength={16}
+                      pattern="#[0289PYLQGRJCUV]{3,15}"
+                      onInput={formatPlayerTag}
+                      onInvalid={(event) =>
+                        event.currentTarget.setCustomValidity('Ingresá el tag de tu perfil, por ejemplo #2P8YQ9LG.')
+                      }
+                    />
                   </label>
                   <label>
                     Token del juego
