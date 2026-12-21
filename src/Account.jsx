@@ -1,0 +1,391 @@
+import { request, useAuth } from './auth.jsx';
+import React, { useEffect, useRef, useState } from 'react';
+
+function actionToken(name) {
+  return (
+    new URLSearchParams(location.hash.slice(1)).get(name) || new URLSearchParams(location.search).get(name) || ''
+  );
+}
+export default function Account({ open, onClose, onReset }) {
+  const dialog = useRef(null);
+  const { user, setUser, ready, setActionPending } = useAuth();
+  const [mode, setMode] = useState('login');
+  const [error, setError] = useState(''),
+    [message, setMessage] = useState(''),
+    [busy, setBusy] = useState(false);
+  const [clan, setClan] = useState(null),
+    [note, setNote] = useState('');
+  const [verification, setVerification] = useState(() => actionToken('verifyEmail'));
+  const [resetToken, setResetToken] = useState(() => actionToken('resetPassword'));
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (actionToken('verifyEmail') || actionToken('resetPassword')) {
+      url.searchParams.delete('verifyEmail');
+      url.searchParams.delete('resetPassword');
+      url.hash = '';
+      history.replaceState(null, '', url.pathname + url.search);
+    }
+  }, []);
+  useEffect(
+    () => setActionPending(Boolean(resetToken || verification || mode === 'forgot')),
+    [resetToken, verification, mode, setActionPending],
+  );
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node || !ready || !open) return;
+    node.showModal();
+    node.querySelector('input')?.focus();
+    return () => node.close();
+  }, [open, ready, user]);
+  function dismiss() {
+    dialog.current?.querySelector('form')?.reset();
+    switchMode('login');
+    onClose();
+  }
+  async function run(fn) {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await fn();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function switchMode(next) {
+    setMode(next);
+    setError('');
+    setMessage('');
+  }
+  async function authenticate(event) {
+    event.preventDefault();
+    const form = event.currentTarget,
+      fields = new FormData(form);
+    await run(async () => {
+      const result = await request(mode, { email: fields.get('email'), password: fields.get('password') });
+      form.reset();
+      setUser(result.user);
+      setMessage(result.message || 'Sesión iniciada.');
+    });
+  }
+  function forgot(event) {
+    event.preventDefault();
+    const email = new FormData(event.currentTarget).get('email');
+    run(async () => setMessage((await request('forgot-password', { email })).message));
+  }
+  function reset(event) {
+    event.preventDefault();
+    const form = event.currentTarget,
+      fields = new FormData(form);
+    if (fields.get('password') !== fields.get('confirmation')) {
+      setError('Las contraseñas no coinciden.');
+      return;
+    }
+    run(async () => {
+      const result = await request('reset-password', { token: resetToken, password: fields.get('password') });
+      form.reset();
+      setResetToken('');
+      setVerification('');
+      setUser(null);
+      onReset();
+      setClan(null);
+      setNote('');
+      setMode('login');
+      setMessage(result.message);
+    });
+  }
+  const content = (
+    <section className="panel account">
+      <div className="panel-title">
+        <h3 id="account-title" tabIndex={-1}>
+          {resetToken
+            ? 'Crear nueva contraseña'
+            : user
+              ? user.playerTag
+                ? 'Ajustes de cuenta'
+                : 'Mi cuenta'
+              : mode === 'forgot'
+                ? 'Recuperar contraseña'
+                : mode === 'register'
+                  ? 'Crear cuenta'
+                  : 'Iniciar sesión'}
+        </h3>
+        {!user && (
+          <button className="close-login" aria-label="Cerrar" onClick={dismiss}>
+            ×
+          </button>
+        )}
+        {user && !resetToken && (
+          <button
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                await request('logout', {});
+                setUser(null);
+                setClan(null);
+                setNote('');
+              })
+            }
+          >
+            Cerrar sesión
+          </button>
+        )}
+      </div>
+      {!ready ? (
+        <p>Cargando cuenta…</p>
+      ) : resetToken ? (
+        <>
+          <p>
+            Elegí una contraseña de 12 a 128 caracteres. Al guardarla cerraremos todas tus sesiones anteriores.
+          </p>
+          <form onSubmit={reset}>
+            <label>
+              Nueva contraseña
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
+              />
+            </label>
+            <label>
+              Repetir nueva contraseña
+              <input
+                name="confirmation"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
+              />
+            </label>
+            <button disabled={busy}>{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
+          </form>
+          <button
+            disabled={busy}
+            onClick={() => {
+              setResetToken('');
+              switchMode('forgot');
+            }}
+          >
+            Solicitar otro enlace
+          </button>
+        </>
+      ) : !user || mode === 'forgot' ? (
+        <>
+          {mode === 'forgot' ? (
+            <>
+              <p>Ingresá el email de tu cuenta. Te enviaremos un enlace que vence en 20 minutos.</p>
+              <form onSubmit={forgot}>
+                <label>
+                  Email
+                  <input name="email" type="email" autoComplete="email" maxLength={254} required />
+                </label>
+                <button disabled={busy}>{busy ? 'Enviando…' : 'Enviar enlace'}</button>
+              </form>
+              <button disabled={busy} onClick={() => switchMode('login')}>
+                Volver a iniciar sesión
+              </button>
+            </>
+          ) : (
+            <>
+              <p>Vinculá tu aldea para ver tus mejoras, seguir tus guerras y conocer tu rendimiento.</p>
+
+              <form onSubmit={authenticate} key={mode}>
+                <label>
+                  Email
+                  <input name="email" type="email" autoComplete="email" maxLength={254} required />
+                </label>
+                <label>
+                  Contraseña
+                  <input
+                    name="password"
+                    type="password"
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    minLength={mode === 'register' ? 12 : undefined}
+                    maxLength={128}
+                    required
+                  />
+                </label>
+                <button disabled={busy}>
+                  {busy ? 'Procesando…' : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
+                </button>
+              </form>
+              {mode === 'register' ? (
+                <p>
+                  Usá una contraseña de al menos 12 caracteres. Te enviaremos un enlace para verificar tu correo.
+                </p>
+              ) : (
+                <button disabled={busy} onClick={() => switchMode('forgot')}>
+                  Olvidé mi contraseña
+                </button>
+              )}
+              <div className="login-switch">
+                {mode === 'login' ? '¿Todavía no tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
+                <button disabled={busy} onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}>
+                  {mode === 'login' ? 'Registrarme' : 'Iniciar sesión'}
+                </button>
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <p>
+            {user.email} · {user.emailVerified ? 'Correo verificado' : 'Correo pendiente de verificación'}
+          </p>
+          {user.emailVerified && verification && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                setVerification('');
+                setMessage('Tu correo ya está verificado.');
+              }}
+            >
+              Continuar al panel
+            </button>
+          )}
+          {!user.emailVerified ? (
+            <>
+              <p>
+                Revisá tu correo y abrí el enlace. Si cambiaste de navegador, iniciá sesión con esta cuenta antes
+                de confirmar.
+              </p>
+              {verification && (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      const result = await request('verify-email', { token: verification });
+                      setUser(result.user);
+                      setVerification('');
+                      setMessage('Correo verificado.');
+                    })
+                  }
+                >
+                  Confirmar mi correo
+                </button>
+              )}
+              <button
+                disabled={busy}
+                onClick={() => run(async () => setMessage((await request('resend-email', {})).message))}
+              >
+                Reenviar correo
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                {user.playerTag
+                  ? 'Jugador vinculado: ' + user.playerTag
+                  : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil y el token de API en Ajustes → Más ajustes → Token de API → Mostrar.'}
+              </p>
+              {!user.playerTag && (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const form = event.currentTarget,
+                      fields = new FormData(form);
+                    run(async () => {
+                      try {
+                        const result = await request('link-player', {
+                          tag: fields.get('tag'),
+                          token: fields.get('token'),
+                        });
+                        setUser(result.user);
+                        setMessage('Aldea verificada. Ya podés entrar a tu panel.');
+                      } finally {
+                        form.elements.token.value = '';
+                      }
+                    });
+                  }}
+                >
+                  <label>
+                    Tag del jugador
+                    <input name="tag" placeholder="#TAG" required maxLength={16} />
+                  </label>
+                  <label>
+                    Token del juego
+                    <input name="token" type="password" autoComplete="off" required maxLength={128} />
+                  </label>
+                  <button disabled={busy}>Verificar y vincular</button>
+                </form>
+              )}
+              {user.playerTag && user.isLeader && (
+                <>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        setClan(null);
+                        const result = await request('clan');
+                        setClan(result.clan);
+                        setNote(result.note);
+                      })
+                    }
+                  >
+                    Abrir administración
+                  </button>
+                  {clan && clan.tag === user.clanTag && (
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        run(async () => {
+                          await request('clan', { note, clanTag: clan.tag }, 'PUT');
+                          setMessage('Nota guardada.');
+                        });
+                      }}
+                    >
+                      <h3>
+                        {clan.name} · {clan.tag}
+                      </h3>
+                      <label>
+                        Nota interna del clan
+                        <textarea
+                          value={note}
+                          onChange={(event) => setNote(event.target.value)}
+                          maxLength={2000}
+                        />
+                      </label>
+                      <button disabled={busy}>Guardar nota</button>
+                      <p>
+                        Se comprueba tu liderazgo con Supercell al abrir y guardar. Esta nota se guarda en la app.
+                      </p>
+                    </form>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+  if (user) return content;
+  return (
+    <dialog
+      className="login-modal"
+      ref={dialog}
+      aria-labelledby="account-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
+    >
+      {open && content}
+    </dialog>
+  );
+}

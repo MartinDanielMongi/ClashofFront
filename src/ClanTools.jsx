@@ -1,0 +1,291 @@
+import Prizes from './Prizes.jsx';
+import React, { useState, useEffect } from 'react';
+import { request, useAuth } from './auth.jsx';
+import Village from './Village.jsx';
+import './tools.css';
+
+const modes = ['Guerra', 'CWL', 'Trofeos', 'Recursos', 'Otra'];
+const halls = Array.from({ length: 20 }, (_, i) => 20 - i);
+const date = (n) => new Date(n).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
+const number = (n) => n.toLocaleString('es-AR');
+export const sections = [
+  ['overview', 'Resumen', 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+  ['rep', 'Reputación', 'M3 20V10h6v10 M9 20V4h6v16 M15 20v-7h6v7 M2 20h20'],
+  ['bases', 'Bases', 'M3 5v5l2 2v8h14v-8l2-2V5h-4v3h-3V4h-4v4H7V5z M10 20v-5h4v5'],
+  ['village', 'Mejoras y alertas', 'M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18 M12 7v5l3 2'],
+  ['prizes', 'Pases de oro', 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 6v2m0 3v2m0 3v2'],
+];
+export function ToolNav({ tab, change }) {
+  return (
+    <nav className="tool-nav" aria-label="Herramientas del clan">
+      {sections.map(([id, label, d]) => (
+        <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d={d} />
+          </svg>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+export default function ClanTools({ tab, clan, updateDeadlines, isLeader, overview = false }) {
+  const { setUser } = useAuth();
+  const endpoint = tab === 'village' ? 'village' : 'tools/' + encodeURIComponent(clan.tag);
+  const [data, setData] = useState(null),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
+    [version, reload] = useState(0);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setError('');
+    setBusy(true);
+    request(tab === 'prizes' ? endpoint + '?prizes=1' : endpoint, undefined, 'GET', { signal: ctrl.signal })
+      .then((v) => {
+        if (!ctrl.signal.aborted) setData(v);
+      })
+      .catch((e) => {
+        if (!ctrl.signal.aborted) {
+          if (e.status === 401) setUser(null);
+          else setError(e.message);
+        }
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setBusy(false);
+      });
+    return () => ctrl.abort();
+  }, [endpoint, version, setUser, tab]);
+  useEffect(() => {
+    if (data?.alerts) updateDeadlines?.(data.alerts);
+  }, [data, updateDeadlines]);
+  async function save(path, body, message, method = 'POST') {
+    setBusy(true);
+    setNotice('');
+    setError('');
+    try {
+      const result = await request(endpoint + path, body, method);
+      setData(result);
+      setNotice(message);
+      return true;
+    } catch (e) {
+      if (e.status === 401) setUser(null);
+      else setError(e.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  const props = { data, busy, save, canManage: isLeader && data?.isLeader === true };
+  return (
+    <section className="tools panel">
+      {error && (
+        <div role="alert" className="error">
+          {error} {!data && <button onClick={() => reload((x) => x + 1)}>Reintentar</button>}
+        </div>
+      )}
+      {notice && (
+        <div role="status" className="success">
+          {notice}
+        </div>
+      )}
+      {!data && !error && <p role="status">Cargando…</p>}
+      {data && tab === 'rep' && <Reputation members={data.ranking} />}
+      {data && tab === 'bases' && <Bases {...props} />}
+      {data && tab === 'prizes' && <Prizes {...props} reload={() => reload((x) => x + 1)} />}
+      {data && tab === 'village' && <Village {...props} overview={overview} reload={() => reload((x) => x + 1)} />}
+    </section>
+  );
+}
+function Reputation({ members }) {
+  const [query, search] = useState('');
+  return (
+    <>
+      <div className="eyebrow">CLASIFICACIÓN DEL CLAN</div>
+      <h2>Reputación</h2>
+      <p>
+        Sumás 1 punto por día seguido en el clan, 1 cada 100 donaciones, 2 por ataque y 3 extra por triple en
+        guerras normales y CWL con registro final completo.
+      </p>
+      <div className="tool-grid podium">
+        {members.slice(0, 3).map((m, i) => (
+          <article key={m.tag}>
+            <small>
+              0{i + 1} · {m.tag}
+            </small>
+            <h3>{m.name}</h3>
+            <b>{number(m.points)} pts</b>
+            <div className="meter">
+              <div style={{ width: (100 * m.points) / (members[0].points || 1) + '%' }} />
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="tool-row">
+        <h3>{members.length} miembros</h3>
+        <input
+          type="search"
+          aria-label="Buscar miembro"
+          placeholder="Nombre o tag"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {['Puesto', 'Jugador', 'Días', 'Donaciones', 'Ataques', 'Triples', 'Puntos'].map((x) => (
+                <th key={x}>{x}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {members.map(
+              (m, i) =>
+                (m.name + ' ' + m.tag).toLowerCase().includes(query.trim().toLowerCase()) && (
+                  <tr key={m.tag}>
+                    <td>{i + 1}</td>
+                    <td>
+                      {m.name}
+                      <small className="member-tag">{m.tag}</small>
+                    </td>
+                    <td title={'Desde ' + date(m.joined)}>{m.days}</td>
+                    <td>{number(m.donated)}</td>
+                    <td>{m.attacks}</td>
+                    <td>{m.triples}</td>
+                    <td className="gold">
+                      <b>{number(m.points)}</b>
+                    </td>
+                  </tr>
+                ),
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Los días cuentan desde la primera observación y vuelven a cero si detectamos una salida. Sumamos el
+        contador inicial de donaciones y sus incrementos, incluso al detectar un reinicio. Las consultas son
+        horarias y al actualizar el panel.
+      </p>
+    </>
+  );
+}
+function Bases({ data: { bases }, busy, save, canManage }) {
+  const [th, setTh] = useState(''),
+    [kind, setKind] = useState('');
+  const visible = bases.filter((b) => (!th || +th === b.th) && (!kind || kind === b.kind));
+  async function add(e) {
+    e.preventDefault();
+    const form = e.currentTarget,
+      body = Object.fromEntries(new FormData(form));
+    if (await save('/bases', { ...body, th: +body.th }, 'Base guardada.')) {
+      form.reset();
+      setTh(String(body.th));
+      setKind('');
+    }
+  }
+  return (
+    <>
+      <div className="eyebrow">BIBLIOTECA DEL CLAN</div>
+      <h2>Bases por ayuntamiento</h2>
+      {canManage && (
+        <>
+          <p>En el editor de aldeas del juego, compartí el diseño y copiá su enlace.</p>
+          <form onSubmit={add}>
+            <label>
+              Nombre
+              <input required name="title" maxLength={70} placeholder="Ej. Anti 3 estrellas" />
+            </label>
+            <label>
+              Ayuntamiento
+              <select name="th" required defaultValue={th || ''}>
+                <option disabled value="">
+                  Elegir nivel
+                </option>
+                {halls.map((n) => (
+                  <option key={n} value={n}>
+                    TH {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Uso
+              <select name="kind">
+                {modes.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+            <label className="wide">
+              Enlace del diseño
+              <input
+                required
+                type="url"
+                maxLength={1500}
+                name="url"
+                placeholder="https://link.clashofclans.com/…"
+              />
+            </label>
+            <button disabled={busy}>Guardar base</button>
+          </form>
+        </>
+      )}
+      <div className="tool-row">
+        <h3>Diseños · {visible.length}</h3>
+        <select aria-label="Filtrar ayuntamiento" value={th} onChange={(e) => setTh(e.target.value)}>
+          <option value="">Todos los niveles</option>
+          {[...new Set(bases.map((b) => b.th))].map((n) => (
+            <option key={n} value={n}>
+              TH {n}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Filtrar uso" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="">Todos los usos</option>
+          {modes.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </div>
+      {!visible.length && (
+        <p className="tool-empty">
+          {bases.length
+            ? 'No hay bases con esos filtros.'
+            : canManage
+              ? 'Guardá el primer diseño para acceder desde acá.'
+              : 'El líder todavía no compartió diseños.'}
+        </p>
+      )}
+      <div className="tool-grid">
+        {visible.map((b) => (
+          <article key={b.id}>
+            <span className="coverage">
+              TH {b.th} · {b.kind}
+            </span>
+            <h3>{b.title}</h3>
+            <small>{date(b.created)}</small>
+            <div className="tool-row">
+              <a href={b.url} rel="noopener noreferrer" target="_blank">
+                Abrir diseño ↗
+              </a>
+              {canManage && (
+                <button
+                  className="subtle"
+                  disabled={busy}
+                  onClick={() =>
+                    confirm('¿Eliminar la base «' + b.title + '»?') &&
+                    save('/bases/' + b.id, {}, 'Base eliminada.', 'DELETE')
+                  }
+                >
+                  Eliminar
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}

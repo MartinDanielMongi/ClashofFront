@@ -1,0 +1,226 @@
+.account-home {
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  container-type: inline-size;
+}
+.account-home .player-card {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  background: linear-gradient(115deg, #2a241c, #191e29 52%);
+  border-color: #4a4031;
+  overflow-wrap: anywhere;
+}
+.player-heading {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+.player-badge {
+  display: grid;
+  place-content: center;
+  width: 66px;
+  flex: none;
+  height: 75px;
+  text-align: center;
+  background: linear-gradient(145deg, #f1c578, #b0813c);
+  color: #2b2115;
+  clip-path: polygon(50% 0, 100% 15%, 96% 70%, 84% 83%, 50% 100%, 16% 83%, 4% 70%, 0 15%);
+  font:
+    700 11px Outfit,
+    sans-serif;
+  letter-spacing: 0.07em;
+}
+.player-badge strong {
+  font-size: 26px;
+  line-height: 1.15;
+}
+.player-heading h1 {
+  font-size: 28px;
+  margin: 7px 0;
+  letter-spacing: -0.5px;
+}
+.player-clan {
+  font-size: 13px;
+  color: #c3cad7;
+}
+.player-stats {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  text-align: center;
+}
+.player-stats dt {
+  color: #acb6c7;
+  font-size: 12px;
+}
+.player-stats dd {
+  font:
+    600 21px Outfit,
+    sans-serif;
+  margin: 4px 0 0;
+}
+.player-settings {
+  padding: 10px 12px;
+  background: #242c39;
+  color: #e5e9f0;
+  font-size: 12px;
+  min-width: 0;
+  border: 1px solid #354152;
+}
+.player-settings:hover {
+  background: #333f51;
+}
+.player-error {
+  width: 100%;
+  font-size: 13px;
+  color: #ffb5a9;
+}
+.account-home .tools {
+  padding: 24px;
+}
+.tools .village-title {
+  margin-top: 0;
+}
+.tools .village-title h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.tools .village-email {
+  border-top: 1px solid #2c3544;
+  padding-top: 18px;
+  margin-top: 20px;
+}
+.account-home .work-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.work-summary > div {
+  border: 1px solid #303949;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  background: #1c2230;
+}
+.work-summary span,
+.work-summary small {
+  font-size: 12px;
+  color: #b9c5d8;
+}
+.work-summary strong {
+  color: #f3c572;
+  font:
+    600 22px Outfit,
+    sans-serif;
+}
+.work-summary > div:last-child strong {
+  color: #92cafa;
+}
+.account-home .tools .tool-row h3 {
+  font-size: 16px;
+}
+.account-home .timer-line {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+.account-home .timer-line b {
+  font-size: 15px;
+}
+.account-home .timer-line small {
+  font-size: 12px;
+}
+.account-home + .account {
+  margin-top: 0;
+}
+@media (max-width: 650px) {
+  .mobile-nav ~ div > .account-home {
+    margin-top: 0;
+  }
+}
+@container (max-width:810px) {
+  .player-stats {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .work-summary > div {
+    padding: 12px;
+  }
+  .work-summary strong {
+    font-size: 18px;
+  }
+}
+@container (max-width:590px) {
+  .account-home .player-card,
+  .account-home .tools {
+    padding: 16px;
+  }
+  .account-home .player-card {
+    gap: 16px;
+  }
+  .player-heading {
+    gap: 10px;
+  }
+  .player-heading h1 {
+    font-size: 23px;
+  }
+  .player-heading .eyebrow {
+    letter-spacing: 1px;
+  }
+  .player-badge {
+    width: 52px;
+    height: 60px;
+  }
+  .player-badge strong {
+    font-size: 21px;
+  }
+  .player-settings {
+    order: 4;
+    width: 100%;
+  }
+  .player-stats dt {
+    font-size: 11px;
+  }
+  .player-stats dd {
+    font-size: 18px;
+  }
+  .account-home .work-summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .work-summary > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 5px;
+  }
+  .work-summary strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 16px;
+    text-align: right;
+  }
+  .work-summary small {
+    font-size: 11px;
+  }
+  .account-home .timer-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .account-home .timer-line button {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .account-home .tools .village-title h2 {
+    font-size: 19px;
+  }
+}
