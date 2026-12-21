@@ -13,7 +13,7 @@ export default function Reminders({clanTag,isLeader}){
    if(signal?.aborted)return;
    if(body.clan.tag!==clanTag)throw new Error('Cambiaste de clan. Actualizá el panel.');
    setResult(body);setError('');
-   if(body.canManage===false)setFallback(null);
+   if(!body.settings.enabled || !(body.canOpen ?? body.canManage))setFallback(null);
   }catch(err){
    if(signal?.aborted)return;
    setResult(null);setFallback(null);setMessage('');setPhone('');setSelected('');
@@ -43,26 +43,27 @@ export default function Reminders({clanTag,isLeader}){
  }
  const canManage=isLeader && (result?.canManage ?? true);
  const canManageContacts=result?.canManageContacts ?? canManage;
+ const canOpen=result?.canOpen ?? canManage;
  const pending=result ? [...result.reminders,...(result.preview ?? [])].filter(item=>Date.parse(item.endTime)>Date.now()) : [];
  const unopened=pending.filter(item=>item.id!=null&&!item.lastOpened).length;
  function previewStatus(item){
   if(!result.contacts.some(contact=>contact.tag===item.memberTag))return 'Sin teléfono';
   if(!result.settings.enabled)return 'Desactivado';
-  return Date.parse(item.endTime)-Date.now()>7200000?'Se habilita al faltar 2 h':'Pendiente de verificación';
+  return 'Pendiente de verificación';
  }
  const status = loading ? 'Consultando…' : error || result?.settings.lastError ? 'Revisar recordatorios'
   : pending.length ? `${pending.length} sin atacar` : !result?.settings.enabled ? 'Desactivados' : 'Sin pendientes';
  return <OverviewSection id="clan-reminders" panel="reminders" title="Recordatorios por WhatsApp" meta={status}
   help={<>
-   <p>Desde el inicio de la guerra o de cada ronda de CWL podés ver quién sigue sin atacar según el último registro del clan.</p>
+   <p>Durante toda la guerra o ronda de CWL, el líder y los colíderes pueden abrir WhatsApp para avisar a quienes todavía no atacaron y tienen teléfono cargado.</p>
    <p>El líder y los colíderes pueden agregar, editar y quitar teléfonos en cualquier momento. Usá el código de país o, para celulares argentinos, los 10 dígitos con código de área.</p>
-   <p>En las últimas dos horas, el líder puede abrir el chat de quienes tengan teléfono. La web vuelve a comprobar los ataques y el líder confirma el envío en WhatsApp.</p>
+   <p>Antes de abrir el chat verificamos los ataques. Confirmá el envío en WhatsApp.</p>
   </>}
   action={<button disabled={busy} onClick={()=>load()}>Actualizar recordatorios</button>}>
   {loading&&<p role="status">Cargando recordatorios…</p>}{error&&<p className="error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
-  {canManage&&fallback&&<p><a className="whatsapp-link" href={fallback.href} target="_blank" rel="noopener noreferrer" onClick={event=>{if(Date.now()>fallback.expiresAt){event.preventDefault();void openReminder(fallback.id);}}}>Abrir WhatsApp para {fallback.memberName}</a> · Tu navegador no abrió la ventana automáticamente.</p>}
+  {canOpen&&fallback&&pending.some(item=>item.id===fallback.id)&&<p><a className="whatsapp-link" href={fallback.href} target="_blank" rel="noopener noreferrer" onClick={event=>{if(Date.now()>fallback.expiresAt){event.preventDefault();void openReminder(fallback.id);}}}>Abrir WhatsApp para {fallback.memberName}</a> · Tu navegador no abrió la ventana automáticamente.</p>}
   {result&&<>
-   {canManage&&<label className="reminder-toggle"><input type="checkbox" checked={!!result.settings.enabled} disabled={busy} onChange={event=>{const enabled=event.target.checked;run(()=>request('reminders/settings',{enabled},'PUT'));}}/>Preparar recordatorios cuando queden 2 horas</label>}
+   {canManage&&<label className="reminder-toggle"><input type="checkbox" checked={!!result.settings.enabled} disabled={busy} onChange={event=>{const enabled=event.target.checked;run(()=>request('reminders/settings',{enabled},'PUT'));}}/>Habilitar recordatorios durante la guerra</label>}
    {!!result.settings.lastError&&<p className="history-warning" role="status">{result.settings.lastError}</p>}
    {!result.settings.enabled ? <p>La preparación de recordatorios está desactivada.</p>
     : unopened>0 ? <div className="reminder-banner has-reminders" role="status">{unopened} {unopened===1?'recordatorio listo':'recordatorios listos'} para abrir en WhatsApp.</div>
@@ -76,7 +77,7 @@ export default function Reminders({clanTag,isLeader}){
       <td>{item.opponentName}</td><td>{timeLeft(item.endTime)}</td>
       <td>
        {item.id==null || !result.settings.enabled ? previewStatus(item)
-        : canManage ? <button className="whatsapp-button" disabled={busy} onClick={()=>openReminder(item.id)}>{item.lastOpened?'Abrir de nuevo':'Abrir WhatsApp'}</button>
+        : canOpen ? <button className="whatsapp-button" disabled={busy} onClick={()=>openReminder(item.id)}>{item.lastOpened?'Abrir de nuevo':'Abrir WhatsApp'}</button>
         : item.lastOpened ? 'Enlace preparado' : 'Pendiente de abrir'}
        {!!item.lastOpened&&<small className="member-tag">Envío sin confirmar</small>}
       </td>
