@@ -215,8 +215,6 @@ export default function Account({ open, onClose, onReset, active }) {
             </>
           ) : (
             <>
-              <p>Vinculá tu aldea para ver tus mejoras, seguir tus guerras y conocer tu rendimiento.</p>
-
               <form onSubmit={authenticate} key={mode}>
                 <label>
                   Email

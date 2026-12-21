@@ -1,7 +1,7 @@
 import ClanTools, { ToolNav } from './ClanTools.jsx';
 import Reminders from './Reminders.jsx';
 import History from './History.jsx';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import useDashboard from './useDashboard.js';
 import ClanOverview from './ClanOverview.jsx';
 
@@ -10,27 +10,9 @@ function openSection(event) {
   if (section) section.open = true;
 }
 
-function Availability({ deadlines, open }) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (!deadlines.length) return;
-    const id = setInterval(() => setNow(Date.now()), 10000);
-    return () => clearInterval(id);
-  }, [deadlines]);
-  const count = deadlines.filter((d) => d <= now).length;
-  return count > 0 ? (
-    <div role="status" className="reminder-banner has-reminders tool-row">
-      <span>
-        {count === 1 ? 'Una mejora ya debería haber terminado.' : count + ' mejoras ya deberían haber terminado.'}
-      </span>
-      <button onClick={open}>Ver alertas</button>
-    </div>
-  ) : null;
-}
 export default function ClanDashboard({ openAccount }) {
-  const { result, loading, error, version, setVersion, role, deadlines, setDeadlines } = useDashboard();
+  const { result, loading, error, version, setVersion, role } = useDashboard();
   const [tab, change] = useState('overview');
-  const updateDeadlines = useCallback((alerts) => setDeadlines(alerts.map((a) => a.due)), [setDeadlines]);
   const [historyVersion, setHistoryVersion] = useState(0);
   const historyChanged = useCallback(() => setHistoryVersion((value) => value + 1), []);
   const clan = result?.data;
@@ -95,10 +77,8 @@ export default function ClanDashboard({ openAccount }) {
         </>
       )}
       {clan && <ToolNav tab={tab} change={change} />}
-      {clan && activeTab !== 'village' && <Availability deadlines={deadlines} open={() => change('village')} />}
       {result && activeTab !== 'overview' && (
         <ClanTools
-          updateDeadlines={updateDeadlines}
           key={activeTab + (clan?.tag ?? player.tag)}
           tab={activeTab}
           clan={clan}
@@ -107,16 +87,14 @@ export default function ClanDashboard({ openAccount }) {
       )}
       {clan && activeTab === 'overview' && (
         <>
-          <nav className="dashboard-links" aria-label="Secciones del clan">
-            <a href="#clan-overview" onClick={openSection}>Estado actual</a>
-            {isLeader && <a href="#clan-reminders" onClick={openSection}>Recordatorios de WhatsApp</a>}
-            <a href="#clan-history" onClick={openSection}>Historial y rendimiento</a>
-            {isLeader && (
+          {isLeader && (
+            <nav className="dashboard-links" aria-label="Administración del clan">
+              <a href="#clan-reminders" onClick={openSection}>Recordatorios de WhatsApp</a>
               <button className="admin-entry" onClick={openAccount}>
                 Administrar clan
               </button>
-            )}
-          </nav>
+            </nav>
+          )}
           {isLeader && <Reminders key={'reminders:' + clan.tag} clanTag={clan.tag} />}
           <ClanOverview collapsible result={result} refreshKey={version} onHistoryChange={historyChanged} />
           <History

@@ -3,7 +3,6 @@ import { request, useAuth } from './auth.jsx';
 
 export default function useDashboard() {
   const { user, setUser } = useAuth();
-  const [deadlines, setDeadlines] = useState([]);
   const [result, setResult] = useState(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
@@ -17,7 +16,6 @@ export default function useDashboard() {
       .then((body) => {
         if (!controller.signal.aborted) {
           setResult(body);
-          setDeadlines(body.deadlines ?? []);
           setUser((prev) =>
             prev?.id === user.id && prev.playerTag === user.playerTag
               ? { ...prev, clanTag: body.data?.tag ?? null, isLeader: body.isLeader }
@@ -37,5 +35,5 @@ export default function useDashboard() {
   }, [user.id, user.playerTag, version, setUser]);
   const role =
     { leader: 'Líder', coLeader: 'Colíder', admin: 'Veterano', member: 'Miembro' }[result?.role] ?? 'Miembro';
-  return { result, loading, error, version, setVersion, role, deadlines, setDeadlines };
+  return { result, loading, error, version, setVersion, role };
 }

@@ -12,7 +12,6 @@ export const sections = [
   ['overview', 'Resumen', 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
   ['rep', 'Reputación', 'M3 20V10h6v10 M9 20V4h6v16 M15 20v-7h6v7 M2 20h20'],
   ['bases', 'Bases', 'M3 5v5l2 2v8h14v-8l2-2V5h-4v3h-3V4h-4v4H7V5z M10 20v-5h4v5'],
-  ['village', 'Mejoras y alertas', 'M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18 M12 7v5l3 2'],
   ['prizes', 'Pases de oro', 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 6v2m0 3v2m0 3v2'],
 ];
 export function ToolNav({ tab, change }) {
@@ -29,7 +28,7 @@ export function ToolNav({ tab, change }) {
     </nav>
   );
 }
-export default function ClanTools({ tab, clan, updateDeadlines, isLeader, overview = false }) {
+export default function ClanTools({ tab, clan, isLeader, overview = false }) {
   const { setUser } = useAuth();
   const endpoint = tab === 'village' ? 'village' : 'tools/' + encodeURIComponent(clan.tag);
   const [data, setData] = useState(null),
@@ -56,9 +55,6 @@ export default function ClanTools({ tab, clan, updateDeadlines, isLeader, overvi
       });
     return () => ctrl.abort();
   }, [endpoint, version, setUser, tab]);
-  useEffect(() => {
-    if (data?.alerts) updateDeadlines?.(data.alerts);
-  }, [data, updateDeadlines]);
   async function save(path, body, message, method = 'POST') {
     setBusy(true);
     setNotice('');

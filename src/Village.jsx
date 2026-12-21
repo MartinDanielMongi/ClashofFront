@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { schedule, remaining } from './schedule.js';
 import { useAuth } from './auth.jsx';
 
@@ -47,6 +47,7 @@ const delivery = {
 };
 export default function Village({ data: { plan, emailEnabled, alerts }, busy, save, reload, overview }) {
   const { user } = useAuth();
+  const finishedHeading = useRef(null);
   const [raw, setRaw] = useState(''),
     [error, setError] = useState(''),
     [kind, setKind] = useState('Todos'),
@@ -139,6 +140,24 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
           Recargar horarios
         </button>
       </div>
+      {overview && finished.length > 0 && (
+        <div className="reminder-banner has-reminders tool-row">
+          <span role="status">
+            {finished.length === 1
+              ? 'Una mejora ya debería haber terminado.'
+              : finished.length + ' mejoras ya deberían haber terminado.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              finishedHeading.current.focus({ preventScroll: true });
+              finishedHeading.current.scrollIntoView({ block: 'center' });
+            }}
+          >
+            Ver alertas
+          </button>
+        </div>
+      )}
       {overview && (plan || alerts.length > 0) && (
         <VillageSummary plan={plan} builders={builders} lab={lab} now={now} />
       )}
@@ -164,8 +183,8 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
       )}
       {finished.length > 0 && (
         <>
-          <div role="status" className="tool-row">
-            <h3>Ya deberían haber terminado · {finished.length}</h3>
+          <div className="tool-row">
+            <h3 ref={finishedHeading} tabIndex={-1}>Mejoras finalizadas · {finished.length}</h3>
           </div>
           {finished.map(timerLine)}
         </>

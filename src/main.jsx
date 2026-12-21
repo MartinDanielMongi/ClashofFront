@@ -67,7 +67,6 @@ function App() {
     <div className="layout">
       <aside>
         <Brand />
-        <small>MI CENTRO DE MANDO</small>
         {navigation('side-nav')}
         <footer>
           Proyecto independiente
@@ -78,15 +77,6 @@ function App() {
       <main>
         <header>
           <Brand />
-          <span className="section-name">
-            {current === 'clan'
-              ? personal
-                ? 'MI ALDEA'
-                : 'MI CLAN / VISTA GENERAL'
-              : current === 'account'
-                ? 'MI CUENTA'
-                : 'EXPLORADOR / VISTA GENERAL'}
-          </span>
           {user ? (
             <span className="status">● &nbsp; Sesión activa</span>
           ) : (
@@ -124,9 +114,6 @@ function App() {
           <ClanDashboard key={user.id + ':' + user.playerTag} openAccount={() => setView('account')} />
         )}
         {ready && current === 'explore' && <Explorer />}
-        <div className="footnote">
-          DARK OF CLANS <span>Tu estrategia, un paso adelante.</span>
-        </div>
       </main>
     </div>
   );

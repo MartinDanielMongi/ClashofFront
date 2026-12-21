@@ -43,18 +43,7 @@ export default function Explorer() {
   const player = result?.data;
   return (
     <>
-      <section className="hero">
-        <div className="eyebrow">INTELIGENCIA PARA TU ALDEA</div>
-        <h1>
-          Grandes clanes.
-          <br />
-          <em>Mejores decisiones.</em>
-        </h1>
-        <p>Explorá jugadores, analizá tu clan y prepará tu próxima conquista.</p>
-        <div className="crest">
-          ⚔<span>XVIII</span>
-        </div>
-      </section>
+      <h1 className="explorer-title">Buscar clan o jugador</h1>
       <form
         onSubmit={(event) => {
           event.preventDefault();
