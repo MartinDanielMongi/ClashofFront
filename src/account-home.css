@@ -38,7 +38,7 @@
   align-items: center;
   gap: 22px;
   flex-wrap: wrap;
-  background: linear-gradient(115deg, #2a241c, #191e29 52%);
+  background: linear-gradient(110deg, #211e1af5 5%, #101623ba 34%, #10162355 50%, #111722e6 71%);
   border-color: #4a4031;
   overflow-wrap: anywhere;
 }
@@ -133,6 +133,7 @@
 }
 .account-home .tools {
   padding: 24px;
+  background: #121824d9;
 }
 .tools .village-title {
   margin-top: 0;
@@ -193,6 +194,9 @@
   }
 }
 @container (max-width:810px) {
+  .account-home .player-card {
+    background: linear-gradient(110deg, #211e1af5, #101623b0 55%, #111722ed);
+  }
   .player-stats {
     order: 3;
     width: 100%;

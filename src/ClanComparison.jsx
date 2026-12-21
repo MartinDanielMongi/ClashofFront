@@ -241,7 +241,7 @@ export default function ClanComparison({ result }) {
   const hint = !user
     ? 'Iniciá sesión y vinculá tu aldea para comparar con tu clan.'
     : !user.emailVerified || !user.playerTag
-      ? 'Verificá tu correo y vinculá tu aldea desde Mi cuenta.'
+      ? 'Entrá en «Mi aldea» para verificar tu correo y vincular tu aldea.'
       : user.clanTag === clan.tag
         ? 'Este es tu clan. Buscá otro clan para comparar.'
         : clan.members < 5

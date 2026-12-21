@@ -15,12 +15,18 @@ function Brand() {
       </span>
       <span className="brand-name">
         Dark <em>of</em> Clans
+        <span className="brand-game">Para Clash of Clans</span>
       </span>
     </a>
   );
 }
 
 function App() {
+  const disclaimer = (
+    <a className="disclaimer" href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noreferrer">
+      Proyecto independiente <span>No afiliado a Supercell</span>
+    </a>
+  );
   const { user, ready, sessionError, retrySession, actionPending } = useAuth();
   const [dialog, setDialog] = useState(actionPending ? 'login' : null);
   useEffect(() => {
@@ -57,12 +63,11 @@ function App() {
     if (clanNeedsSetup) setupNotice.current?.focus();
   }, [clanNeedsSetup, navigationState]);
   const setView = (view) => setNavigationState({ identity, view });
-  const personal = user?.playerTag && !user.clanTag;
   const items = [
     ...(user
       ? [
-          ['account', 'Mi cuenta'],
-          ['clan', personal ? '⚑ Mi aldea' : '⚑ Mi clan'],
+          ['account', 'Mi aldea'],
+          ['clan', '⚑ Mi clan'],
         ]
       : []),
     ['explore', '◈ Explorador'],
@@ -87,15 +92,13 @@ function App() {
     );
   }
   return (
-    <div className="layout">
+    <div className="layout" data-view={current}>
       <aside>
         <Brand />
         {navigation('side-nav')}
         <footer>
           {settingsButton}
-          Proyecto independiente
-          <br />
-          No afiliado a Supercell
+          {disclaimer}
         </footer>
       </aside>
       <main>
@@ -155,6 +158,7 @@ function App() {
           />
         )}
         {ready && current === 'explore' && <Explorer />}
+        {disclaimer}
       </main>
     </div>
   );

@@ -53,7 +53,7 @@ export default function ClanDashboard({ openAccount, openSettings }) {
           </p>
           <div className="dashboard-actions">
             <button onClick={() => setVersion((v) => v + 1)}>Reintentar</button>
-            <button onClick={openAccount}>Ver mi cuenta</button>
+            <button onClick={openAccount}>Ver mi aldea</button>
           </div>
         </section>
       )}

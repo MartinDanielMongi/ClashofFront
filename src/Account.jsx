@@ -148,7 +148,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
             : user
               ? user.playerTag
                 ? 'Ajustes de cuenta'
-                : 'Mi cuenta'
+                : 'Mi aldea'
               : mode === 'forgot'
                 ? 'Recuperar contraseña'
                 : mode === 'register'
