@@ -7,7 +7,6 @@ export default function WarDetails({war,analysis,collapsible=false}){
  return <>
   <div className="war-score"><strong>{war.clan.name}<span>★ {war.clan.stars??0} · {(war.clan.destructionPercentage??0).toFixed(1)}%</span></strong><span>VS</span><strong>{war.opponent?.name}<span>★ {war.opponent?.stars??0} · {(war.opponent?.destructionPercentage??0).toFixed(1)}%</span></strong></div>
   <div className="stats">{[['Ataques realizados',analysis.attacks.length],['Estrellas / ataque',analysis.averageStars??'—'],['Destrucción / ataque',analysis.averageDestruction===null?'—':analysis.averageDestruction+'%'],['Ataques de 3 estrellas',analysis.triples]].map(([title,value])=><article key={title}><small>{title}</small><strong>{value}</strong></article>)}</div>
-  <p>Las medias incluyen todos los ataques realizados; el marcador cuenta el mejor resultado por aldea.</p>
   <OverviewSection enabled={collapsible} title="Participación y ataques"
    meta={preparing ? 'En preparación' : `${analysis.unusedAttacks} ${ended?'sin utilizar':'pendientes'}`}>
   <div className="bottom"><div>

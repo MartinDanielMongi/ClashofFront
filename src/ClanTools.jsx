@@ -1,4 +1,5 @@
 import Prizes from './Prizes.jsx';
+import { HelpHeading } from './Help.jsx';
 import React, { useState, useEffect } from 'react';
 import { request, useAuth } from './auth.jsx';
 import Village from './Village.jsx';
@@ -98,11 +99,15 @@ function Reputation({ members }) {
   return (
     <>
       <div className="eyebrow">CLASIFICACIÓN DEL CLAN</div>
-      <h2>Reputación</h2>
-      <p>
-        Sumás 1 punto por día seguido en el clan, 1 cada 100 donaciones, 2 por ataque y 3 extra por triple en
-        guerras normales y CWL con registro final completo.
-      </p>
+      <HelpHeading title="Reputación">
+        <ul>
+          <li><strong>1 punto</strong> por día seguido en el clan.</li>
+          <li><strong>1 punto</strong> cada 100 donaciones.</li>
+          <li><strong>2 puntos</strong> por ataque y <strong>3 extra</strong> por triple en guerras normales y CWL con registro final completo.</li>
+        </ul>
+        <p>Los días cuentan desde la primera vez que detectamos al jugador y vuelven a cero si sale del clan.</p>
+        <p>Sumamos las donaciones iniciales y los aumentos posteriores, incluso si el contador se reinicia. Revisamos los datos cada hora y al actualizar el panel.</p>
+      </HelpHeading>
       <div className="tool-grid podium">
         {members.slice(0, 3).map((m, i) => (
           <article key={m.tag}>
@@ -159,11 +164,6 @@ function Reputation({ members }) {
           </tbody>
         </table>
       </div>
-      <p>
-        Los días cuentan desde la primera observación y vuelven a cero si detectamos una salida. Sumamos el
-        contador inicial de donaciones y sus incrementos, incluso al detectar un reinicio. Las consultas son
-        horarias y al actualizar el panel.
-      </p>
     </>
   );
 }
@@ -185,10 +185,12 @@ function Bases({ data, busy, save, canManage }) {
   return (
     <>
       <div className="eyebrow">BIBLIOTECA DEL CLAN</div>
-      <h2>Bases por ayuntamiento</h2>
+      <HelpHeading title="Bases por ayuntamiento">
+        <p>Filtrá los diseños por nivel de ayuntamiento y uso. Abrí el enlace del diseño que quieras probar en el juego.</p>
+        <p>El líder y los colíderes pueden agregar bases. En el editor de aldeas, compartí el diseño y copiá el enlace para pegarlo acá.</p>
+      </HelpHeading>
       {canAddBase && (
         <>
-          <p>En el editor de aldeas del juego, compartí el diseño y copiá su enlace.</p>
           <form onSubmit={add}>
             <label>
               Nombre

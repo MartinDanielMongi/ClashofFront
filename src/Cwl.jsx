@@ -15,8 +15,8 @@ export default function Cwl({collapsible=false,tag,refreshKey=0,onHistoryChange}
   : result?.currentRound ? `${currentLabel} · ${result.currentRound} / ${result.group.totalRounds}`
   : result?.group ? currentLabel : 'Sin liga activa';
  return <OverviewSection enabled={collapsible} panel="war cwl" title="♜ Liga de Guerras de Clanes · CWL" meta={status}
+  help="Cada participante tiene un ataque por ronda. Los suplentes quedan fuera de la lista de pendientes. Los promedios incluyen todos los ataques y el marcador cuenta el mejor resultado contra cada aldea."
   action={<button disabled={loading} onClick={()=>refresh(value=>value+1)}>Actualizar CWL</button>}>
-  <p>Un ataque por participante y por ronda. Los suplentes de la plantilla de liga no cuentan como ataques pendientes.</p>
   {loading&&<p role="status">Consultando el grupo y sus rondas CWL…</p>}{error&&<p className="error" role="alert">{error}</p>}
   {result?.historyWarning&&<p className="error" role="alert">{result.historyWarning}</p>}
   {result&&<>

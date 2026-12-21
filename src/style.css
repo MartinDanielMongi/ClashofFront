@@ -112,8 +112,8 @@ body:has(.login-modal[open]){overflow:hidden}
     url('/mi-clan.webp') 72% bottom / cover no-repeat;
 }
 .dashboard-heading p{color:#c5cddb}
-.dashboard > .overview-section{background:#131a27d9}
-.dashboard > .overview-section > .overview-body{background:#151a24;border-radius:0 0 9px 9px}
+.dashboard > .overview-section, .dashboard > .overview-with-help > .overview-section{background:#131a27d9}
+.dashboard > .overview-section > .overview-body, .dashboard > .overview-with-help > .overview-section > .overview-body{background:#151a24;border-radius:0 0 9px 9px}
 .layout[data-view="explore"]::before{
   content:"";
   background:

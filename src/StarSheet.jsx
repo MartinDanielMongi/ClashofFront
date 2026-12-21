@@ -1,4 +1,5 @@
 import React from 'react';
+import { HelpHeading } from './Help.jsx';
 import { cell, asCsv } from './starSheet.js';
 const day = (value) =>
   new Date(value).toLocaleDateString('es-AR', {
@@ -57,7 +58,12 @@ export default function StarSheet({ entries, wars, pool, board, canChoose, busy,
   return (
     <>
       <div className="tool-row">
-        <h3>Estrellas por jugador · {entries.length} jugadores</h3>
+        <HelpHeading title={`Estrellas por jugador · ${entries.length} jugadores`} level="h3">
+          <p>Sumamos las estrellas de cada ataque, incluso si otro compañero ya atacó la misma base.</p>
+          <p>La planilla incluye a los miembros actuales y a quienes jugaron aunque hayan salido del clan. Comparamos sus tags con las canteras registradas. Cada tag aparece una sola vez.</p>
+          <p>Para elegir participantes manualmente, marcá o desmarcá jugadores en la tabla. Solo podés incluir a quienes estuvieron en la alineación de alguna guerra seleccionada.</p>
+          <p><strong>0</strong> indica que jugó sin sumar estrellas. El guion indica que no participó y <strong>?</strong> que faltan datos individuales. Las fechas están en UTC.</p>
+        </HelpHeading>
         <button
           type="button"
           className="subtle"
@@ -67,11 +73,7 @@ export default function StarSheet({ entries, wars, pool, board, canChoose, busy,
           Descargar CSV
         </button>
       </div>
-      <p>
-        {complete} de {wars.length} guerras con detalle. Sumamos las estrellas de cada ataque, incluso si otro
-        compañero ya había atacado la misma base. La lista incluye a todos los miembros actuales y a quienes
-        jugaron aunque estén en otro clan. Cada tag participa una sola vez.
-      </p>
+      <p>{complete} de {wars.length} guerras con detalle</p>
       {!ready && (
         <p role="status" className="draw-warning">
           {!wars.length
@@ -82,9 +84,7 @@ export default function StarSheet({ entries, wars, pool, board, canChoose, busy,
       {canChoose && ready && (
         <div className="prize-selection">
           <p>
-            <b>{manual ? 'Selección manual' : 'Selección por puestos'}</b> · {pool.length} en el sorteo. Marcá o
-            desmarcá jugadores en la tabla. Solo podés elegir a quienes estuvieron en la alineación de alguna
-            guerra seleccionada.
+            <b>{manual ? 'Selección manual' : 'Selección por puestos'}</b> · {pool.length} en el sorteo
           </p>
           <div className="picker-actions">
             <button type="button" className="subtle" disabled={busy || !manual} onClick={() => onSelect(null)}>
@@ -104,10 +104,6 @@ export default function StarSheet({ entries, wars, pool, board, canChoose, busy,
           </div>
         </div>
       )}
-      <p className="sheet-key">
-        <b>0</b> Jugó sin sumar estrellas · <b>—</b> No participó · <b>?</b> Faltan datos individuales · Fechas en
-        UTC
-      </p>
       <div className="star-scroll" tabIndex="0" role="region" aria-label="Planilla de estrellas">
         <table className="star-sheet" style={{ '--war-count': wars.length }}>
           <thead>

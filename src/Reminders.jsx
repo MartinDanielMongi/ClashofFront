@@ -37,8 +37,12 @@ export default function Reminders({clanTag}){
  const status = loading ? 'Consultando…' : error || result?.settings.lastError ? 'Revisar recordatorios'
   : !result?.settings.enabled ? 'Desactivados' : unopened ? `${unopened} por enviar` : 'Sin pendientes';
  return <OverviewSection id="clan-reminders" panel="reminders" title="Recordatorios por WhatsApp" meta={status}
+  help={<>
+   <p>En las últimas dos horas de guerra normal o de una ronda de CWL, aparecen los jugadores que todavía no atacaron y tienen un teléfono cargado.</p>
+   <p>La web revisa los ataques cada minuto y antes de abrir el chat. WhatsApp abre el mensaje preparado. <strong>Vos confirmás el envío.</strong></p>
+   <p>Solo el líder verificado puede cargar teléfonos. El juego no los comparte. Incluí el código de país o, para celulares argentinos, los 10 dígitos con código de área.</p>
+  </>}
   action={<button disabled={busy} onClick={()=>load()}>Actualizar recordatorios</button>}>
-  <p>Al entrar en las últimas 2 horas aparecen los miembros con cero ataques, tanto en guerras normales como en CWL. WhatsApp se abre con el mensaje preparado y vos confirmás el envío.</p>
   {loading&&<p role="status">Cargando recordatorios…</p>}{error&&<p className="error" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
   {fallback&&<p><a className="whatsapp-link" href={fallback.href} target="_blank" rel="noopener noreferrer" onClick={event=>{if(Date.now()>fallback.expiresAt){event.preventDefault();void openReminder(fallback.id);}}}>Abrir WhatsApp para {fallback.memberName}</a> · Tu navegador no abrió la ventana automáticamente.</p>}
   {result&&<>
@@ -47,16 +51,13 @@ export default function Reminders({clanTag}){
    {result.settings.enabled?<>
     <div className={'reminder-banner '+(unopened?'has-reminders':'')} role="status">{unopened?`${unopened} recordatorio${unopened===1?'':'s'} listo${unopened===1?'':'s'} para abrir en WhatsApp.`:pending.length?'Los enlaces de estos recordatorios ya fueron preparados.':'No hay recordatorios disponibles en este momento.'}</div>
     {!!pending.length&&<div className="table-wrap"><table><caption className="sr-only">Miembros sin ataques en las últimas dos horas</caption><thead><tr><th>MIEMBRO</th><th>GUERRA</th><th>RIVAL</th><th>QUEDAN</th><th>RECORDATORIO</th></tr></thead><tbody>{pending.map(item=><tr key={item.id}><td>{item.memberName}<small className="member-tag">{item.memberTag}</small></td><td>{item.kind==='cwl'?`CWL · R${item.round}`:'Normal'}</td><td>{item.opponentName}</td><td>{timeLeft(item.endTime)}</td><td><button className="whatsapp-button" disabled={busy} onClick={()=>openReminder(item.id)}>{item.lastOpened?'Abrir de nuevo':'Abrir WhatsApp'}</button>{!!item.lastOpened&&<small className="member-tag">Enlace preparado; envío sin confirmar</small>}</td></tr>)}</tbody></table></div>}
-    <p>Se revisa cada minuto con el backend encendido. Antes de abrir cada chat se vuelven a consultar los ataques. Los miembros sin teléfono no generan recordatorios.</p>
    </>:<p>La preparación de recordatorios está desactivada.</p>}
    <details className="reminder-contacts" open={!result.contacts.length}><summary>Teléfonos de los miembros ({result.contacts.length})</summary>
-    <p>Estos teléfonos solo los puede gestionar el líder verificado. Clash of Clans no proporciona los números de los jugadores.</p>
     <form onSubmit={saveContact} className="reminder-contact-form">
      <label>Miembro<select value={selected} onChange={event=>{const tag=event.target.value;setSelected(tag);setPhone(result.contacts.find(contact=>contact.tag===tag)?.phone??'');}} required><option value="">Seleccionar miembro</option>{result.members.map(member=><option key={member.tag} value={member.tag}>{member.name} · {member.tag}</option>)}</select></label>
      <label>Teléfono de WhatsApp<input type="tel" autoComplete="tel" value={phone} onChange={event=>setPhone(event.target.value)} placeholder="+54 9 11 1234 5678" maxLength={40} required/></label>
      <button disabled={busy}>Guardar teléfono</button>
     </form>
-    <p>Usá código de país. También podés ingresar celulares argentinos de 10 dígitos con código de área.</p>
     {!!result.contacts.length&&<div className="table-wrap"><table><thead><tr><th>MIEMBRO</th><th>TELÉFONO</th><th>ACCIONES</th></tr></thead><tbody>{result.contacts.map(contact=>{const member=result.members.find(item=>item.tag===contact.tag);return <tr key={contact.tag}><td>{member?.name??contact.tag}{!member&&<small className="member-tag">Ya no está en el clan</small>}</td><td>+{contact.phone}</td><td><button className="text-button" disabled={busy||!member} onClick={()=>{setSelected(contact.tag);setPhone(contact.phone);}}>Editar</button><button className="text-button" disabled={busy} onClick={()=>run(()=>request('reminders/contacts/'+encodeURIComponent(contact.tag),{},'DELETE'))}>Quitar</button></td></tr>;})}</tbody></table></div>}
    </details>
   </>}

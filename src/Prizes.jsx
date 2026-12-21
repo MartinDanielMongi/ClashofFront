@@ -1,4 +1,5 @@
 import './prizes.css';
+import { HelpHeading } from './Help.jsx';
 import StarSheet, { WarPicker } from './StarSheet.jsx';
 import { starSheet } from './starSheet.js';
 import React, { useState } from 'react';
@@ -118,10 +119,7 @@ function Feeders({ feeders, canManage, busy, save }) {
       ))}
       {canManage && (
         <>
-          <p>
-            Ingresá los tags de las canteras separados por comas. Comparamos sus miembros con la planilla del clan
-            principal. Dejá el campo vacío para quitar todas.
-          </p>
+          <p>Separá los tags con comas. Si guardás el campo vacío, quitás todas las canteras.</p>
           <form onSubmit={configure} key={current}>
             <label className="wide">
               Tags de las canteras
@@ -219,7 +217,15 @@ export default function Prizes({
     <>
       <div className="eyebrow">RECOMPENSAS DEL CLAN</div>
       <div className="tool-row prize-heading">
-        <h2>Sorteo de pases de oro</h2>
+        <HelpHeading title="Sorteo de pases de oro">
+          <p>Todos los miembros pueden probar los criterios. El líder y los colíderes pueden elegir participantes y sortear. Cada participante tiene una oportunidad.</p>
+          <ul>
+            <li><strong>Estrellas.</strong> Elegí las guerras y los primeros puestos o marcá jugadores en la planilla.</li>
+            <li><strong>Donaciones.</strong> Solo clasifican quienes donaron en la última temporada cerrada. Un guion indica que falta el registro.</li>
+            <li><strong>Reputación.</strong> Participan quienes alcanzan el mínimo de puntos.</li>
+          </ul>
+          <p>La selección por puestos incluye los empates en el último puesto. La web guarda el resultado y los participantes. El pase se entrega en el juego y el líder marca la entrega en la web.</p>
+        </HelpHeading>
         <button className="subtle" disabled={busy} onClick={reload}>
           Actualizar lista
         </button>
@@ -355,12 +361,6 @@ export default function Prizes({
           <div className="tool-row">
             <h3>Clasificación · {allEntries.length} miembros</h3>
           </div>
-          <p>
-            {reputation
-              ? 'Participan quienes alcancen el mínimo.'
-              : 'Solo participan quienes donaron. Se incluyen los empates en el último puesto. El guion indica que no hay registro del jugador.'}{' '}
-            Cada clasificado tiene una oportunidad.
-          </p>
           {ready && !pool.length && valid && <p>Ningún miembro actual cumple los requisitos.</p>}
           <div className="prize-list" aria-label="Clasificación de miembros" role="list">
             {allEntries.map((m) => (
@@ -401,15 +401,10 @@ export default function Prizes({
             />
           </label>
           <button disabled={!canDraw || !label.trim()}>Sortear pase de oro</button>
-          <p className="full">
-            La entrega del pase se hace en el juego. El resultado y los participantes quedan registrados.
-          </p>
+          <p className="full">Entregá el pase en el juego.</p>
         </form>
       ) : (
-        <p>
-          Podés probar los criterios. El líder y los colíderes pueden elegir participantes y sortear. El líder
-          registra la entrega.
-        </p>
+        <p>Solo el líder y los colíderes pueden sortear.</p>
       )}
       <h3 className="draw-history">Historial de premios</h3>
       {!draws.length && <p className="tool-empty">Todavía no se sortearon pases.</p>}

@@ -1,9 +1,11 @@
 import React from 'react';
+import Help, { HelpHeading } from './Help.jsx';
 import './overview-section.css';
 
 export default function OverviewSection({
   id,
   title,
+  help,
   meta,
   enabled = true,
   initiallyOpen = false,
@@ -16,7 +18,7 @@ export default function OverviewSection({
     return (
       <section className={'panel ' + panel} aria-label={title}>
         <div className="panel-title">
-          <h3>{title}</h3>
+          {help ? <HelpHeading title={title} level="h3">{help}</HelpHeading> : <h3>{title}</h3>}
           {action}
         </div>
         {children}
@@ -24,7 +26,7 @@ export default function OverviewSection({
     );
   }
 
-  return (
+  const section = (
     <details id={id} className="overview-section" open={initiallyOpen}>
       <summary>
         <span className="overview-title">{title}</span>
@@ -38,5 +40,12 @@ export default function OverviewSection({
         {children}
       </div>
     </details>
+  );
+  if (!help) return section;
+  return (
+    <div className="overview-with-help">
+      <Help title={title}>{help}</Help>
+      {section}
+    </div>
   );
 }

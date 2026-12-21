@@ -1,4 +1,5 @@
 import { request, useAuth } from './auth.jsx';
+import { HelpHeading } from './Help.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 
 function actionToken(name) {
@@ -316,12 +317,13 @@ export default function Account({ open, onClose, onReset, active, settings }) {
             </>
           ) : (
             <>
-              {!settings && (
-                <p>
-                  {user.playerTag
-                    ? 'Jugador vinculado: ' + user.playerTag
-                    : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil del juego (por ejemplo, #2P8YQ9LG). Para ver el token, andá a Ajustes → Más ajustes → Token de API → Mostrar.'}
-                </p>
+              {!settings && user.playerTag && <p>Jugador vinculado: {user.playerTag}</p>}
+              {!user.playerTag && (
+                <HelpHeading title="Vincular aldea" level="h3">
+                  <p>Podés vincular tu aldea aunque estés sin clan.</p>
+                  <p><strong>Tag del jugador.</strong> Copialo desde tu perfil de Clash of Clans. Empieza con #, por ejemplo #2P8YQ9LG.</p>
+                  <p><strong>Token del juego.</strong> Abrí Ajustes → Más ajustes → Token de API → Mostrar. Copiá el token en el formulario para verificar que la aldea es tuya.</p>
+                </HelpHeading>
               )}
               {!user.playerTag && (
                 <form

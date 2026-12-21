@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { schedule, remaining } from './schedule.js';
 import { useAuth } from './auth.jsx';
+import { HelpHeading } from './Help.jsx';
 
 const stamp = (ms) => new Date(ms).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 function VillageSummary({ plan, builders, lab, now }) {
@@ -31,7 +32,6 @@ function VillageSummary({ plan, builders, lab, now }) {
           Exportación del {stamp(plan.at)}. {plan.unknown > 0 && 'Hay registros sin interpretar. '}
           {plan.unnamed > 0 && 'Las obras sin nombre en el catálogo aparecen con su ID y conservan el horario. '}
           {plan.expired > 0 && 'Algunos temporizadores ya habían vencido al importar. '}Los horarios son estimados.
-          Si usaste una poción o iniciaste otra mejora, actualizá el JSON.
         </p>
       )}
     </>
@@ -135,7 +135,12 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
     <>
       {!overview && <div className="eyebrow">MI ALDEA · {user.playerTag}</div>}
       <div className="tool-row village-title">
-        <h2>{overview ? 'Constructores y laboratorio' : 'Mejoras y alertas'}</h2>
+        <HelpHeading title={overview ? 'Constructores y laboratorio' : 'Mejoras y alertas'}>
+          <p>El perfil público no incluye horarios de mejora. Podés agregar alertas manualmente o importar tu aldea principal.</p>
+          <p><strong>Para importar</strong>, abrí Ajustes → Más ajustes → Exportar datos en el juego. Pegá el JSON o cargá el archivo. La web guarda los horarios calculados y las recomendaciones.</p>
+          <p>El servidor revisa los avisos cada minuto. Si iniciás una mejora o usás pociones, ayudantes o libros, actualizá el JSON para corregir los horarios.</p>
+          <p>Las sugerencias priorizan ejército y héroes según tu ayuntamiento, laboratorio y salón de héroes. Revisá los recursos y requisitos especiales en el juego.</p>
+        </HelpHeading>
         <button disabled={busy} className="subtle" onClick={reload}>
           Recargar horarios
         </button>
@@ -167,12 +172,6 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
           recuperar los horarios que sigan vigentes.
         </p>
       )}
-      {overview && !plan && (
-        <p>
-          El perfil público no incluye los tiempos de mejora. Importá los datos de tu aldea o agregá los horarios
-          manualmente para ver cuándo se libera cada constructor.
-        </p>
-      )}
       {active.length > 0 && (
         <>
           <div className="tool-row">
@@ -194,10 +193,6 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
       )}
       <details open={!plan && !alerts.length}>
         <summary>{plan ? 'Actualizar exportación' : 'Importar aldea'}</summary>
-        <p>
-          En el juego, abrí Ajustes → Más ajustes → Exportar datos. Pegá el JSON de tu aldea principal o cargá el
-          archivo. La app guarda las recomendaciones y los horarios calculados.
-        </p>
         <form onSubmit={sync}>
           <label className="full">
             JSON del jugador
@@ -219,9 +214,7 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
               {error}
             </div>
           )}
-          <p className="full">
-            Una nueva importación reemplaza los avisos del JSON anterior. Conserva los que cargaste manualmente.
-          </p>
+          {plan && <p className="full">Se reemplazan los avisos del JSON anterior. Los manuales se conservan.</p>}
         </form>
       </details>
       <details>
@@ -258,10 +251,6 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
           />
           Avisarme por correo en {user.email}
         </label>
-        <p>
-          Los avisos se revisan cada minuto con el servidor encendido. Si usás pociones, ayudantes o libros,
-          actualizá el JSON para corregir los horarios.
-        </p>
       </div>
       {plan && (
         <details open={!overview}>
@@ -273,10 +262,7 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
               <option>Laboratorio</option>
             </select>
           </div>
-          <p>
-            Datos del {stamp(plan.at)}. Priorizamos ejército y héroes según los niveles de ayuntamiento,
-            laboratorio y salón de héroes. Verificá recursos y requisitos especiales en el juego.
-          </p>
+          <p>Datos del {stamp(plan.at)}</p>
           {(plan.unknown > 0 || plan.expired > 0 || plan.th > 18) && (
             <p className="history-warning">
               Registros sin interpretar o ambiguos · {plan.unknown}. Temporizadores vencidos al importar ·{' '}

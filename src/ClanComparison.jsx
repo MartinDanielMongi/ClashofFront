@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { request, useAuth } from './auth.jsx';
 import { simulate, swap } from './lineup.js';
+import { HelpHeading } from './Help.jsx';
 import './comparison.css';
 
 const number = (value) => value.toLocaleString('es-AR', { maximumFractionDigits: 1 });
@@ -163,11 +164,7 @@ function Prediction({ data }) {
           Restaurar equipos
         </button>
       </div>
-      <p className="match-note">
-        {custom
-          ? 'Al cambiar el tamaño se vuelven a elegir los mejores de cada clan.'
-          : 'Tamaños disponibles según la cantidad de miembros de ambos clanes.'}
-      </p>
+      {custom && <p className="match-note">Cambiar el tamaño restablece las alineaciones.</p>}
       <div className="match-verdict" role="status" aria-atomic="true">
         <h3>{favorite ? 'Ventaja para ' + winner.name : 'Guerra pareja'}</h3>
         <span>
@@ -179,14 +176,9 @@ function Prediction({ data }) {
         <Side team={away} editing={editing === 'away'} toggle={() => toggle('away')} />
       </div>
       {editing && <Exchange key={editing} team={editing === 'home' ? home : away} onSwap={change} />}
-      <h4>Promedios de los {size} elegidos</h4>
-      <Metrics left={home.average} right={away.average} />
-      <p>
-        El índice estima la fuerza de las aldeas. La estrategia, las defensas y la ejecución de los ataques pueden
-        cambiar el resultado.
-      </p>
-      <details className="match-method">
-        <summary>¿Cómo se calcula la ventaja?</summary>
+      <HelpHeading title={`Promedios de los ${size} elegidos`} level="h4">
+        <p>El índice estima la fuerza de las aldeas. La estrategia, las defensas y la ejecución de los ataques pueden cambiar el resultado.</p>
+        <p>Los tamaños disponibles dependen de la cantidad de miembros de ambos clanes.</p>
         <p>
           Evaluamos a todos los miembros, incluso si marcaron que no quieren participar. La selección automática
           toma los {size} puntajes más altos de cada clan. Cada cambio recalcula el promedio de los titulares y su
@@ -210,14 +202,12 @@ function Prediction({ data }) {
           incluidas las mascotas, y todos los hechizos, cada grupo por separado.
         </p>
         <p>Los perfiles se reutilizan hasta 5 minutos. El índice sobre 100 no es una probabilidad de victoria.</p>
-      </details>
+        <p>Abrí cada puesto para ver sus estadísticas. El orden refleja el puntaje individual, sin asignar objetivos de ataque.</p>
+      </HelpHeading>
+      <Metrics left={home.average} right={away.average} />
       <h4>
         Alineación {size} vs. {size}
       </h4>
-      <p>
-        Abrí cada puesto para ver sus estadísticas. El orden refleja el puntaje individual, sin asignar objetivos
-        de ataque.
-      </p>
       <div className="match-tags">
         <span>{home.name}</span>
         <span>{away.name}</span>
