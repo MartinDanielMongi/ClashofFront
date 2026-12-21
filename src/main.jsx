@@ -69,20 +69,6 @@ function App() {
         <Brand />
         <small>MI CENTRO DE MANDO</small>
         {navigation('side-nav')}
-        <div className="aside-note">
-          TU PRÓXIMA VICTORIA
-          <br />
-          <strong>
-            Empieza con una
-            <br />
-            buena estrategia.
-          </strong>
-          <p>
-            Conocé a tu clan.
-            <br />
-            Encontrá su potencial.
-          </p>
-        </div>
         <footer>
           Proyecto independiente
           <br />
