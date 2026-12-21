@@ -28,7 +28,7 @@ function formatPlayerTag(event) {
   input.setCustomValidity('');
 }
 
-export default function Account({ open, onClose, onReset, active }) {
+export default function Account({ open, onClose, onReset, active, settings }) {
   const dialog = useRef(null);
   const { user, setUser, ready, setActionPending } = useAuth();
   const [mode, setMode] = useState('login');
@@ -55,10 +55,14 @@ export default function Account({ open, onClose, onReset, active }) {
   useEffect(() => {
     const node = dialog.current;
     if (!node || !ready || !open) return;
+    if (settings) {
+      setMessage('');
+      setError('');
+    }
     node.showModal();
-    node.querySelector('input')?.focus();
+    if (!settings) node.querySelector('input')?.focus();
     return () => node.close();
-  }, [open, ready, user]);
+  }, [open, ready, settings]);
   function dismiss() {
     dialog.current?.querySelector('form')?.reset();
     switchMode('login');
@@ -118,6 +122,23 @@ export default function Account({ open, onClose, onReset, active }) {
       setMessage(result.message);
     });
   }
+  const logout = user && !resetToken && (
+    <button
+      type="button"
+      className="logout-button"
+      disabled={busy}
+      onClick={() =>
+        run(async () => {
+          await request('logout', {});
+          setUser(null);
+          setClan(null);
+          setNote('');
+        })
+      }
+    >
+      Cerrar sesión
+    </button>
+  );
   const content = (
     <section className="panel account">
       <div className="panel-title">
@@ -134,25 +155,12 @@ export default function Account({ open, onClose, onReset, active }) {
                   ? 'Crear cuenta'
                   : 'Iniciar sesión'}
         </h3>
-        {!user && (
+        {!user || settings ? (
           <button className="close-login" aria-label="Cerrar" onClick={dismiss}>
             ×
           </button>
-        )}
-        {user && !resetToken && (
-          <button
-            disabled={busy}
-            onClick={() =>
-              run(async () => {
-                await request('logout', {});
-                setUser(null);
-                setClan(null);
-                setNote('');
-              })
-            }
-          >
-            Cerrar sesión
-          </button>
+        ) : (
+          logout
         )}
       </div>
       {!ready ? (
@@ -255,9 +263,18 @@ export default function Account({ open, onClose, onReset, active }) {
         </>
       ) : (
         <>
-          <p>
-            {user.email} · {user.emailVerified ? 'Correo verificado' : 'Correo pendiente de verificación'}
-          </p>
+          {settings ? (
+            <dl className="settings-info">
+              <dt>Correo verificado</dt>
+              <dd>{user.email}</dd>
+              <dt>Jugador vinculado</dt>
+              <dd className="gold">{user.playerTag}</dd>
+            </dl>
+          ) : (
+            <p>
+              {user.email} · {user.emailVerified ? 'Correo verificado' : 'Correo pendiente de verificación'}
+            </p>
+          )}
           {user.emailVerified && verification && (
             <button
               disabled={busy}
@@ -299,12 +316,14 @@ export default function Account({ open, onClose, onReset, active }) {
             </>
           ) : (
             <>
-              <p>
-                {user.playerTag
-                  ? 'Jugador vinculado: ' + user.playerTag
-                  : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil del juego (por ejemplo, #2P8YQ9LG). Para ver el token, andá a Ajustes → Más ajustes → Token de API → Mostrar.'}
-              </p>
-              {active && !user.playerTag && (
+              {!settings && (
+                <p>
+                  {user.playerTag
+                    ? 'Jugador vinculado: ' + user.playerTag
+                    : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil del juego (por ejemplo, #2P8YQ9LG). Para ver el token, andá a Ajustes → Más ajustes → Token de API → Mostrar.'}
+                </p>
+              )}
+              {!user.playerTag && (
                 <form
                   key={user.id}
                   name="linkVillage"
@@ -418,12 +437,13 @@ export default function Account({ open, onClose, onReset, active }) {
         </p>
       )}
       {message && <p role="status">{message}</p>}
+      {settings && <div className="settings-footer">{logout}</div>}
     </section>
   );
-  if (user) return content;
+  if (user && !settings) return active ? content : null;
   return (
     <dialog
-      className="login-modal"
+      className={settings ? 'login-modal settings-modal' : 'login-modal'}
       ref={dialog}
       aria-labelledby="account-title"
       onCancel={(e) => {

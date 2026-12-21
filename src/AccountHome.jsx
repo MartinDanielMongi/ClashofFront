@@ -46,9 +46,6 @@ export default function AccountHome() {
             ))}
           </dl>
         )}
-        <button className="player-settings" onClick={() => document.getElementById('account-title')?.focus()}>
-          Ajustes de cuenta
-        </button>
         {error && (
           <div className="player-error" role="alert">
             {error} <button onClick={() => setVersion((v) => v + 1)}>Reintentar</button>

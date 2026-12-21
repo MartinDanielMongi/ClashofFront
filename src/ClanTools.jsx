@@ -167,7 +167,8 @@ function Reputation({ members }) {
     </>
   );
 }
-function Bases({ data: { bases }, busy, save, canManage }) {
+function Bases({ data, busy, save, canManage }) {
+  const { bases, canAddBase = canManage } = data;
   const [th, setTh] = useState(''),
     [kind, setKind] = useState('');
   const visible = bases.filter((b) => (!th || +th === b.th) && (!kind || kind === b.kind));
@@ -185,7 +186,7 @@ function Bases({ data: { bases }, busy, save, canManage }) {
     <>
       <div className="eyebrow">BIBLIOTECA DEL CLAN</div>
       <h2>Bases por ayuntamiento</h2>
-      {canManage && (
+      {canAddBase && (
         <>
           <p>En el editor de aldeas del juego, compartí el diseño y copiá su enlace.</p>
           <form onSubmit={add}>
@@ -249,9 +250,9 @@ function Bases({ data: { bases }, busy, save, canManage }) {
         <p className="tool-empty">
           {bases.length
             ? 'No hay bases con esos filtros.'
-            : canManage
+            : canAddBase
               ? 'Guardá el primer diseño para acceder desde acá.'
-              : 'El líder todavía no compartió diseños.'}
+              : 'Todavía no hay diseños compartidos.'}
         </p>
       )}
       <div className="tool-grid">

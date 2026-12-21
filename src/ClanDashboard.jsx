@@ -10,7 +10,7 @@ function openSection(event) {
   if (section) section.open = true;
 }
 
-export default function ClanDashboard({ openAccount }) {
+export default function ClanDashboard({ openAccount, openSettings }) {
   const { result, loading, error, version, setVersion, role } = useDashboard();
   const [tab, change] = useState('overview');
   const [historyVersion, setHistoryVersion] = useState(0);
@@ -90,7 +90,7 @@ export default function ClanDashboard({ openAccount }) {
           {isLeader && (
             <nav className="dashboard-links" aria-label="Administración del clan">
               <a href="#clan-reminders" onClick={openSection}>Recordatorios de WhatsApp</a>
-              <button className="admin-entry" onClick={openAccount}>
+              <button className="admin-entry" aria-haspopup="dialog" onClick={openSettings}>
                 Administrar clan
               </button>
             </nav>
