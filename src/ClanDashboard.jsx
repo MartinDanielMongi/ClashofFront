@@ -6,11 +6,6 @@ import useDashboard from './useDashboard.js';
 import ClanOverview from './ClanOverview.jsx';
 import Formation from './Formation.jsx';
 
-function openSection(event) {
-  const section = document.getElementById(event.currentTarget.hash.slice(1));
-  if (section) section.open = true;
-}
-
 export default function ClanDashboard({ openAccount, openSettings }) {
   const { result, loading, error, version, setVersion, role } = useDashboard();
   const [tab, change] = useState('overview');
@@ -98,13 +93,12 @@ export default function ClanDashboard({ openAccount, openSettings }) {
         <>
           {isLeader && (
             <nav className="dashboard-links" aria-label="Administración del clan">
-              <a href="#clan-reminders" onClick={openSection}>Recordatorios de WhatsApp</a>
               <button className="admin-entry" aria-haspopup="dialog" onClick={openSettings}>
                 Administrar clan
               </button>
             </nav>
           )}
-          {isLeader && <Reminders key={'reminders:' + clan.tag} clanTag={clan.tag} />}
+          {canPlan && <Reminders key={'reminders:' + clan.tag} clanTag={clan.tag} isLeader={isLeader} />}
           <ClanOverview collapsible result={result} refreshKey={version} onHistoryChange={historyChanged} />
           <History
             key={clan.tag}
