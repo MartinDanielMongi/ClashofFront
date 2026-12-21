@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "installCommand": "node scripts/vercel-npm.js install",
+  "buildCommand": "node scripts/vercel-npm.js build",
   "outputDirectory": "dist",
   "rewrites": [
     {
