@@ -7,8 +7,16 @@ function actionToken(name) {
   );
 }
 
+// Chrome puede ignorar autocomplete="off" cuando detecta credenciales guardadas.
+function clearAutofill(input) {
+  if (!input.matches(':is(:autofill, :-webkit-autofill)')) return false;
+  input.value = '';
+  return true;
+}
+
 function formatPlayerTag(event) {
   const input = event.currentTarget;
+  if (clearAutofill(input)) return;
   const raw = input.value;
   const tag = raw.trim().toUpperCase();
   const formatted = tag ? '#' + tag.replace(/^#+/, '') : '';
@@ -20,7 +28,7 @@ function formatPlayerTag(event) {
   input.setCustomValidity('');
 }
 
-export default function Account({ open, onClose, onReset }) {
+export default function Account({ open, onClose, onReset, active }) {
   const dialog = useRef(null);
   const { user, setUser, ready, setActionPending } = useAuth();
   const [mode, setMode] = useState('login');
@@ -298,22 +306,30 @@ export default function Account({ open, onClose, onReset }) {
                   ? 'Jugador vinculado: ' + user.playerTag
                   : 'Podés vincular tu aldea aunque estés sin clan. Copiá el tag de tu perfil del juego (por ejemplo, #2P8YQ9LG). Para ver el token, andá a Ajustes → Más ajustes → Token de API → Mostrar.'}
               </p>
-              {!user.playerTag && (
+              {active && !user.playerTag && (
                 <form
+                  key={user.id}
+                  name="linkVillage"
+                  autoComplete="off"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    const form = event.currentTarget,
-                      fields = new FormData(form);
+                    const { playerTag, gameToken } = event.currentTarget.elements;
+                    const tagAutofilled = clearAutofill(playerTag);
+                    const tokenAutofilled = clearAutofill(gameToken);
+                    if (tagAutofilled || tokenAutofilled) {
+                      setError('Ingresá el tag y el token del juego sin usar las credenciales guardadas.');
+                      return;
+                    }
                     run(async () => {
                       try {
                         const result = await request('link-player', {
-                          tag: fields.get('tag'),
-                          token: fields.get('token'),
+                          tag: playerTag.value,
+                          token: gameToken.value,
                         });
                         setUser(result.user);
                         setMessage('Aldea verificada. Ya podés entrar a tu panel.');
                       } finally {
-                        form.elements.token.value = '';
+                        gameToken.value = '';
                       }
                     });
                   }}
@@ -321,7 +337,7 @@ export default function Account({ open, onClose, onReset }) {
                   <label>
                     Tag del jugador
                     <input
-                      name="tag"
+                      name="playerTag"
                       placeholder="#2P8YQ9LG"
                       autoComplete="off"
                       autoCapitalize="characters"
@@ -337,7 +353,15 @@ export default function Account({ open, onClose, onReset }) {
                   </label>
                   <label>
                     Token del juego
-                    <input name="token" type="password" autoComplete="off" required maxLength={128} />
+                    <input
+                      name="gameToken"
+                      type="password"
+                      autoComplete="one-time-code"
+                      placeholder="Token de API del juego"
+                      onInput={(event) => clearAutofill(event.currentTarget)}
+                      required
+                      maxLength={128}
+                    />
                   </label>
                   <button disabled={busy}>Verificar y vincular</button>
                 </form>

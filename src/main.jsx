@@ -113,7 +113,12 @@ function App() {
           {ready && user && current === 'account' && !needsSetup && !actionPending && (
             <AccountHome key={identity} />
           )}
-          <Account open={loginOpen} onClose={() => setLoginOpen(false)} onReset={() => setLoginOpen(true)} />
+          <Account
+            active={current === 'account'}
+            open={loginOpen}
+            onClose={() => setLoginOpen(false)}
+            onReset={() => setLoginOpen(true)}
+          />
         </div>
         {ready && current === 'clan' && user && !needsSetup && !actionPending && (
           <ClanDashboard key={user.id + ':' + user.playerTag} openAccount={() => setView('account')} />
