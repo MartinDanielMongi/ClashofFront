@@ -7,6 +7,145 @@ import './formation.css';
 const number = (value) => value == null ? '—' : value.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 const percent = (value) => value == null ? '—' : Math.round(value) + '%';
 
+const warsLabel = n => n + (n === 1 ? ' guerra' : ' guerras');
+const attacksLabel = n => n + (n === 1 ? ' ataque' : ' ataques');
+
+function Chevron() {
+  return <svg className="formation-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>;
+}
+
+function Stat({ label, children }) {
+  return <div className="formation-stat"><span>{label}</span><b>{children}</b></div>;
+}
+
+function Meter({ value, total = 100, segmented = false }) {
+  return (
+    <div className="formation-meter" aria-hidden="true" style={segmented ? { '--step': 100 / total + '%' } : undefined}>
+      <span style={{ width: Math.min(100, value / total * 100) + '%' }} />
+    </div>
+  );
+}
+
+function Card({ title, score, icon, tone, children }) {
+  return (
+    <section className={'formation-card formation-' + tone}>
+      <h4>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icon} /></svg>
+        {title}
+        <span>{number(score)}{score != null && <small> / 100</small>}</span>
+      </h4>
+      {children}
+    </section>
+  );
+}
+
+function Attack({ player: m }) {
+  const knownTargets = m.attacks - (m.opponents?.unknown ?? 0);
+  return (
+    <Card title="Ataque" tone="attack" score={m.performance}
+      icon="m3 3 4 1 12 13-2 2L4 7zM15 20l5-5m-2 3 4 4M14 8l4-4 4-1-1 4-5 5M9 14l-4 4m5-1-3 3m-3-5 5 5m-3-2-4 4">
+      {m.attacks > 0 ? <>
+        <div className="formation-highlight">
+          <b>{m.triples} {m.triples === 1 ? 'triple' : 'triples'}</b>
+          en {attacksLabel(m.attacks)}
+        </div>
+        <Meter segmented value={m.triples} total={m.attacks} />
+        <Stat label="Estrellas por ataque">{number(m.starsPerAttack)}</Stat>
+        <Stat label="Destrucción media">{percent(m.destruction)}</Stat>
+        {m.opponents && <Stat label={m.opponents.unknown ? 'TH superior entre los conocidos' : 'Contra un TH superior'}>
+          {knownTargets ? m.opponents.higher + ' de ' + knownTargets : 'Sin datos'}
+        </Stat>}
+      </> : <p>{m.opportunities ? 'No usó sus ataques.' : 'Sin ataques registrados.'}</p>}
+    </Card>
+  );
+}
+
+function Defense({ defense: d }) {
+  return (
+    <Card title="Defensa" tone="defense" score={d?.score}
+      icon="M12 2c3 2 6 3 9 3v7c0 5-5 9-9 10-4-1-9-5-9-10V5c3 0 6-1 9-3Z M8 12l3 3 5-6">
+      {d?.wars > 0 ? <>
+        <div className="formation-highlight">
+          <b>{d.held} de {warsLabel(d.wars)}</b>
+          sin recibir un triple
+        </div>
+        <Meter segmented value={d.held} total={d.wars} />
+        <Stat label="Triple al primer intento">{warsLabel(d.firstTry)}</Stat>
+        <Stat label="Triple al segundo intento">{warsLabel(d.secondTry)}</Stat>
+        <Stat label="Triple en 3 o más intentos">{warsLabel(d.thirdTry + d.fourthOrLater)}</Stat>
+      </> : <p>Sin defensas evaluables.</p>}
+      {d?.untouched > 0 && <Stat label="Sin ataques recibidos">{warsLabel(d.untouched)}</Stat>}
+      {d?.unknown > 0 && <Stat label="Sin detalle">{warsLabel(d.unknown)}</Stat>}
+    </Card>
+  );
+}
+
+function Village({ player: m }) {
+  return (
+    <Card title="Aldea" tone="village" score={m.strength}
+      icon="M2 21h20M3 21V4h3v3h3V4h6v3h3V4h3v17M3 11h18M10 21v-4a2 2 0 0 1 4 0v4">
+      {[['Héroes', m.heroes], ['Tropas', m.units], ['Hechizos', m.spells]].map(([label, value]) => (
+        <div key={label} className="formation-skill">
+          {label}<Meter value={value} /><b>{percent(value)}</b>
+        </div>
+      ))}
+      <Stat label="Estrellas históricas">{number(m.warStars)}</Stat>
+    </Card>
+  );
+}
+
+function Breakdown({ player: m }) {
+  const { opponents, defense: d } = m;
+  // Mostrar los pesos aplicables sin recalcular el índice devuelto por la API.
+  const defenseWeight = d?.adjusted == null ? 0 : 20;
+  const attackWeight = m.adjustedPerformance == null ? 0 : (100 - defenseWeight) / 2;
+  return (
+    <details className="formation-breakdown">
+      <summary><Chevron /><span>Ver desglose y cálculo del índice</span><span>Ocultar desglose y cálculo del índice</span></summary>
+      <div className="formation-cards">
+        <section>
+          <h4>Ataques por nivel rival</h4>
+          {m.attacks > 0 && opponents ? <>
+            <Stat label="TH inferior">{opponents.lower}</Stat>
+            <Stat label="Mismo TH">{opponents.equal}</Stat>
+            <Stat label="TH superior">{opponents.higher}</Stat>
+            {opponents.unknown > 0 && <Stat label="TH desconocido">{opponents.unknown}</Stat>}
+            <Stat label="★ por ataque según el TH rival">{number(m.weightedStarsPerAttack)}</Stat>
+          </> : <p>Sin ataques para comparar.</p>}
+        </section>
+        <section>
+          <h4>Primer triple recibido</h4>
+          {d?.wars > d?.held ? <>
+            <Stat label="Primer intento">{warsLabel(d.firstTry)}</Stat>
+            <Stat label="Segundo intento">{warsLabel(d.secondTry)}</Stat>
+            <Stat label="Tercer intento">{warsLabel(d.thirdTry)}</Stat>
+            <Stat label="Cuarto intento o posterior">{warsLabel(d.fourthOrLater)}</Stat>
+            <Stat label="Intentos por triple en promedio">{number(d.attemptsPerTriple)}</Stat>
+          </> : <p>{d?.wars ? 'No recibió triples.' : 'Sin defensas evaluables.'}</p>}
+        </section>
+        <section>
+          <h4>Peso en el índice general</h4>
+          <Stat label="Ataque">{attackWeight} %</Stat>
+          <Stat label="Defensa">{defenseWeight} %</Stat>
+          <Stat label="Fuerza de aldea">{100 - attackWeight - defenseWeight} %</Stat>
+          {attackWeight > 0 && <>
+            <Stat label="Ataque antes del ajuste">{number(m.performance)}</Stat>
+            <Stat label="Ataque ajustado">{number(m.adjustedPerformance)}</Stat>
+            {m.opportunities < 6 && <p>{m.opportunities
+              ? 'Con menos de 6 oportunidades se ajusta el ataque a la media del clan.'
+              : 'Se usa el ataque medio del clan.'}</p>}
+          </>}
+          {defenseWeight > 0 && d.wars < 3 && <>
+            <Stat label="Defensa ajustada">{number(d.adjusted)}</Stat>
+            <p>{d.wars ? `Tuvo un peso propio del ${number(d.weight)} %. El resto se completa con la media del clan.`
+              : 'Se usa la defensa media del clan.'}</p>
+          </>}
+        </section>
+      </div>
+    </details>
+  );
+}
+
 function Roster({ title, players, excluded = false, toggle }) {
   if (!players.length) return null;
   return (
@@ -15,50 +154,27 @@ function Roster({ title, players, excluded = false, toggle }) {
       {players.map((m, i) => (
         <div className="formation-row" key={m.tag}>
           <details>
-            <summary>
-              <span className="formation-rank">{i + 1}</span>
+            <summary className="formation-heading">
+              <span className="formation-rank">#{i + 1}</span>
               <span className="formation-player">
                 <b>{m.name}</b>
-                <small>TH {m.townHall} · {m.wars ? m.wars + (m.wars === 1 ? ' guerra' : ' guerras') : 'Sin historial'}</small>
-                {m.warPreference === 'out' && <small className="formation-out">Marcó que no quiere ir</small>}
+                <span className={'formation-preference ' + (m.warPreference ?? '')}>
+                  {m.warPreference === 'in' ? 'Disponible para guerra' :
+                    m.warPreference === 'out' ? 'Prefiere no participar' : 'Preferencia desconocida'}
+                </span>
+                <small>TH {m.townHall} · {m.wars ? warsLabel(m.wars) : 'Sin historial'} · {m.tag}</small>
               </span>
-              <span className="formation-metric"><small>★ / guerra</small>{number(m.starsPerWar)}</span>
-              <span className="formation-metric"><small>Ataques</small>{m.opportunities ? m.attacks + ' / ' + m.opportunities : '—'}</span>
-              <span className="formation-score"><small>Índice</small>{number(m.score)}</span>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
-                <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" />
-              </svg>
+              <span className="formation-metric"><small>★ por guerra</small>{number(m.starsPerWar)}</span>
+              <span className="formation-metric"><small>Ataques usados</small>{m.opportunities ? m.attacks + ' de ' + m.opportunities : '—'}</span>
+              <span className="formation-metric formation-score"><small>Índice general</small>{number(m.score)} <small>/ 100</small></span>
+              <Chevron />
             </summary>
-            <div className="formation-detail">
-              <strong>{m.tag}</strong> · {m.warPreference === 'in' ? 'Disponible para guerra' :
-                m.warPreference === 'out' ? 'Prefiere no participar' : 'Preferencia desconocida'}
-              <dl>
-                {[
-                  ['Fuerza de aldea', number(m.strength)], ['Héroes', percent(m.heroes)],
-                  ['Tropas', percent(m.units)], ['Hechizos', percent(m.spells)],
-                  ['★ históricas', number(m.warStars)], ['Rendimiento', number(m.performance)],
-                  ['Rend. ajustado', number(m.adjustedPerformance)],
-                  ['★ / guerra', number(m.starsPerWar)], ['★ / ataque', number(m.starsPerAttack)],
-                  ['★ ponderadas / ataque', number(m.weightedStarsPerAttack)],
-                  ['Destrucción / ataque', percent(m.destruction)], ['Triples', m.attacks ? m.triples : '—'],
-                  ['Ataques usados', m.opportunities ? m.attacks + ' / ' + m.opportunities : '—'],
-                ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-              </dl>
-              {m.attacks > 0 && m.opponents && (
-                <div className="formation-targets">
-                  <strong>Ataques según TH rival</strong>
-                  <span>Inferior <b>{m.opponents.lower}</b></span>
-                  <span>Igual <b>{m.opponents.equal}</b></span>
-                  <span>Superior <b>{m.opponents.higher}</b></span>
-                  {m.opponents.unknown > 0 && <span>Sin datos <b>{m.opponents.unknown}</b></span>}
-                </div>
-              )}
-              {m.adjustedPerformance != null && m.opportunities < 6 && (
-                <small>{m.wars
-                  ? 'Con menos de 6 oportunidades, el índice usa el rendimiento ajustado al promedio del clan.'
-                  : 'Sin participaciones en este período. El índice usa el rendimiento medio del clan.'}</small>
-              )}
+            <div className="formation-cards">
+              <Attack player={m} />
+              <Defense defense={m.defense} />
+              <Village player={m} />
             </div>
+            <Breakdown player={m} />
           </details>
           <button type="button" className="subtle" onClick={() => toggle(m, excluded)}
             aria-label={(excluded ? 'Habilitar a ' : 'Excluir a ') + m.name}>
@@ -107,7 +223,7 @@ function Team({ data, kind, setKind, size, setSize, overrides, setOverrides }) {
       <p className="formation-source">
         {data.baseline === null
           ? 'Sin historial completo de los miembros actuales. La selección usa solo la fuerza de las aldeas.'
-          : `${data.wars} ${data.wars === 1 ? 'guerra completa' : 'guerras completas'} · Rendimiento medio del clan ${number(data.baseline)} / 100`}
+          : `${data.wars} ${data.wars === 1 ? 'guerra completa' : 'guerras completas'} · Ofensiva media del clan ${number(data.baseline)} / 100`}
       </p>
       {vacancies > 0 && <p role="status" className="formation-out">
         {vacancies === 1 ? 'Falta un titular.' : `Faltan ${vacancies} titulares.`} {team.target > 5
@@ -152,8 +268,11 @@ export default function Formation({ clanTag, onDenied }) {
       <div className="tool-row">
         <HelpHeading title="Formación de guerra">
           <p>Ordenamos al clan por un índice estimado sobre 100. Tocá un nombre para ver sus datos. Excluir a un titular hace subir al mejor suplente. Los cambios solo afectan esta vista.</p>
-          <p><strong>50 % aldea.</strong> Ayuntamiento (40 puntos), cuatro mejores héroes (30), tropas y mascotas (15), hechizos (5) y estrellas históricas (10). Los perfiles se reutilizan hasta cinco minutos.</p>
-          <p><strong>50 % rendimiento.</strong> En las últimas 10 guerras completas del filtro cuentan las estrellas ponderadas (60 puntos), la destrucción (20) y el uso de ataques (20). Cada ataque sin usar aporta cero.</p>
+          <p><strong>Defensa · hasta 20 %.</strong> En cada guerra sumás 25 puntos por intento que resistís antes del primer triple. Si nunca te hacen triple, sumás además 20 por cada estrella que le faltó al rival en su mejor ataque. El máximo es 100.</p>
+          <p>Solo cuentan guerras con ataques recibidos y datos completos. La defensa pesa el 20 %. Con menos de tres guerras defendidas, completamos las que faltan con la media del clan. Si todo el clan carece de defensas registradas, omitimos este componente.</p>
+          <p>El resto del índice se reparte por igual entre aldea y ofensiva.</p>
+          <p><strong>Aldea.</strong> Ayuntamiento (40 puntos), cuatro mejores héroes (30), tropas y mascotas (15), hechizos (5) y estrellas históricas (10). Los perfiles se reutilizan hasta cinco minutos.</p>
+          <p><strong>Ofensiva.</strong> En las últimas 10 guerras completas del filtro cuentan las estrellas ponderadas (60 puntos), la destrucción (20) y el uso de ataques (20). Cada ataque sin usar aporta cero.</p>
           <p><strong>TH rival.</strong> Comparamos los ayuntamientos en cada ataque. Cada nivel superior suma un 10 % al valor de las estrellas y cada nivel inferior resta un 10 %, con un tope de dos niveles. Si falta un TH, se mantiene el valor original.</p>
           <p>Un triple contra un TH inferior por un nivel vale 2,7 para el índice. Contra el mismo TH vale 3 y contra uno superior por un nivel, 3,3. El máximo de 3,6 equivale a 60 puntos. Las estrellas reales se conservan.</p>
           <p>Con menos de seis oportunidades se completa la muestra con el promedio del clan. Sin datos del clan solo se usa la aldea. El índice no considera si los héroes están mejorándose.</p>
