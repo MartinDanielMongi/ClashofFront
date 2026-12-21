@@ -11,14 +11,15 @@ const date = (n) => new Date(n).toLocaleDateString('es-AR', { day: 'numeric', mo
 const number = (n) => n.toLocaleString('es-AR');
 export const sections = [
   ['overview', 'Resumen', 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
+  ['formation', 'Formación', 'M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6'],
   ['rep', 'Reputación', 'M3 20V10h6v10 M9 20V4h6v16 M15 20v-7h6v7 M2 20h20'],
   ['bases', 'Bases', 'M3 5v5l2 2v8h14v-8l2-2V5h-4v3h-3V4h-4v4H7V5z M10 20v-5h4v5'],
   ['prizes', 'Pases de oro', 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M15 6v2m0 3v2m0 3v2'],
 ];
-export function ToolNav({ tab, change }) {
+export function ToolNav({ tab, change, canPlan }) {
   return (
     <nav className="tool-nav" aria-label="Herramientas del clan">
-      {sections.map(([id, label, d]) => (
+      {sections.filter(([id]) => id !== 'formation' || canPlan).map(([id, label, d]) => (
         <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d={d} />

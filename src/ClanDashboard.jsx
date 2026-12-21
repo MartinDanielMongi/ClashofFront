@@ -4,6 +4,7 @@ import History from './History.jsx';
 import React, { useCallback, useState } from 'react';
 import useDashboard from './useDashboard.js';
 import ClanOverview from './ClanOverview.jsx';
+import Formation from './Formation.jsx';
 
 function openSection(event) {
   const section = document.getElementById(event.currentTarget.hash.slice(1));
@@ -15,10 +16,15 @@ export default function ClanDashboard({ openAccount, openSettings }) {
   const [tab, change] = useState('overview');
   const [historyVersion, setHistoryVersion] = useState(0);
   const historyChanged = useCallback(() => setHistoryVersion((value) => value + 1), []);
+  const refreshAccess = useCallback(() => {
+    change('overview');
+    setVersion((value) => value + 1);
+  }, [setVersion]);
   const clan = result?.data;
   const player = result?.player;
   const isLeader = result?.isLeader === true;
-  const activeTab = clan ? tab : 'village';
+  const canPlan = result?.role === 'leader' || result?.role === 'coLeader';
+  const activeTab = !clan ? 'village' : tab === 'formation' && !canPlan ? 'overview' : tab;
   return (
     <section className="dashboard" aria-label="Panel de jugador">
       <div className="dashboard-heading">
@@ -76,8 +82,11 @@ export default function ClanDashboard({ openAccount, openSettings }) {
           </p>
         </>
       )}
-      {clan && <ToolNav tab={tab} change={change} />}
-      {result && activeTab !== 'overview' && (
+      {clan && <ToolNav tab={activeTab} change={change} canPlan={canPlan} />}
+      {clan && canPlan && activeTab === 'formation' && (
+        <Formation key={clan.tag} clanTag={clan.tag} onDenied={refreshAccess} />
+      )}
+      {result && activeTab !== 'overview' && activeTab !== 'formation' && (
         <ClanTools
           key={activeTab + (clan?.tag ?? player.tag)}
           tab={activeTab}
