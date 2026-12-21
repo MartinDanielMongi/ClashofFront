@@ -43,7 +43,6 @@ export default function Explorer() {
   const player = result?.data;
   return (
     <>
-      {!query && <div className="explorer-art" aria-hidden="true" />}
       <h1 className="explorer-title">Buscar clan o jugador</h1>
       <form
         onSubmit={(event) => {

@@ -89,9 +89,8 @@ body:has(.login-modal[open]){overflow:hidden}
 .layout{position:relative;isolation:isolate}
 .nav.active:hover{background:#392f20;color:#ffda94}
 .mobile-nav .nav:not(.active){color:#c4ccdb}
-.layout::before,
-.explorer-art{
-  position:absolute;
+.layout::before{
+  position:fixed;
   inset:0 0 0 225px;
   z-index:-1;
   pointer-events:none;
@@ -101,28 +100,37 @@ body:has(.login-modal[open]){overflow:hidden}
   content:"";
   height:clamp(370px,37.5vw,820px);
   background:
-    linear-gradient(#0d101776, #0d101799 52%, #0d1017 98%) no-repeat,
+    linear-gradient(#0d10178c, #0d1017ab 52%, #0d1017 100%) no-repeat,
     url('/mi-aldea.webp') 59% bottom / cover no-repeat;
 }
 .layout[data-view="clan"]::before{
   content:"";
   height:clamp(290px,24vw,560px);
   background:
-    linear-gradient(90deg, #0d1017f2, #0d1017ab 42%, transparent 76%),
-    linear-gradient(#0d101729, #0d101780 50%, #0d1017 98%) no-repeat,
+    linear-gradient(90deg, #0d1017eb, #0d10178f 42%, transparent 72%),
+    linear-gradient(#0d101710, #0d10174d 50%, #0d1017 100%) no-repeat,
     url('/mi-clan.webp') 72% bottom / cover no-repeat;
 }
 .dashboard-heading p{color:#c5cddb}
-.dashboard > .overview-section:not([open]){background:#131a27e6}
-.explorer-art{
+.dashboard > .overview-section{background:#131a27d9}
+.dashboard > .overview-section > .overview-body{background:#151a24;border-radius:0 0 9px 9px}
+.layout[data-view="explore"]::before{
+  content:"";
   background:
     radial-gradient(ellipse 64% 54% at 8% 0%, #0d1017 48%, transparent 95%),
-    linear-gradient(#0d1017ed, #0d1017b8 32%, #0d10175c 66%, #0d1017),
+    linear-gradient(#0d1017f2, #0d1017cf 32%, #0d10178c 66%, #0d1017),
     url('/clash-of-clans.webp') 23% center / cover no-repeat;
 }
-@media(max-width:1050px){.layout::before,.explorer-art{left:180px}}
+.layout[data-view="explore"]:has(main > .section-title, main > .error)::before{opacity:.65}
+.layout[data-view="explore"] main > :is(form,.panel),
+.layout[data-view="explore"] main > .stats article,
+.layout[data-view="explore"] main > .bottom > .panel{background-color:#111620}
+.layout[data-view="explore"] main > :is(.section-title,.description,.error){text-shadow:0 1px 4px #080b12}
+.layout[data-view="explore"] main > .section-title :is(small,span),
+.layout[data-view="explore"] main > .description{color:#d8dfeb}
+@media(max-width:1050px){.layout::before{left:180px}}
 @media(max-width:850px){
-  .explorer-art{background-size:185% 100%,cover,cover}
+  .layout[data-view="explore"]::before{background-size:185% 100%,cover,cover}
   .layout[data-view="account"]::before,
   .layout[data-view="clan"]::before{
     height:min(660px,100%);
@@ -131,8 +139,8 @@ body:has(.login-modal[open]){overflow:hidden}
   .layout[data-view="clan"]::before{background-position:0 0,0 0,78% top}
 }
 @media(max-width:650px){
-  .layout::before,.explorer-art{left:0}
-  main:has(> .explorer-art){padding-bottom:72px}
-  .explorer-art ~ .disclaimer{position:absolute;inset:auto 18px 22px;color:#bbc0ca}
+  .layout::before{left:0}
+  .layout[data-view="explore"] main{padding-bottom:72px}
+  .layout[data-view="explore"] main > .disclaimer{position:absolute;inset:auto 18px 22px;color:#bbc0ca}
 }
 

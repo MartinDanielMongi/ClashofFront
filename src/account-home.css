@@ -38,7 +38,7 @@
   align-items: center;
   gap: 22px;
   flex-wrap: wrap;
-  background: linear-gradient(110deg, #211e1af5 5%, #101623ba 34%, #10162355 50%, #111722e6 71%);
+  background: linear-gradient(110deg, #1c1917f5 5%, #101623db 34%, #10162399 50%, #111722ed 71%);
   border-color: #4a4031;
   overflow-wrap: anywhere;
 }
@@ -133,7 +133,7 @@
 }
 .account-home .tools {
   padding: 24px;
-  background: #121824d9;
+  background: #111620f0;
 }
 .tools .village-title {
   margin-top: 0;
@@ -160,7 +160,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 18px;
-  background: #1c2230;
+  background: #171d29;
 }
 .work-summary span,
 .work-summary small {
@@ -195,7 +195,7 @@
 }
 @container (max-width:810px) {
   .account-home .player-card {
-    background: linear-gradient(110deg, #211e1af5, #101623b0 55%, #111722ed);
+    background: linear-gradient(110deg, #1c1917f5, #101623d1 55%, #111722f5);
   }
   .player-stats {
     order: 3;
