@@ -8,6 +8,9 @@ import ClanDashboard from './ClanDashboard.jsx';
 import Explorer from './Explorer.jsx';
 import './style.css';
 import './language.css';
+import './site-usage.css';
+
+const SiteUsage = React.lazy(() => import('./SiteUsage.jsx'));
 
 function LanguagePicker({ language }) {
   return (
@@ -84,7 +87,9 @@ function App() {
   useEffect(() => setNavigationState({ identity, view: initialView }), [identity, initialView]);
   const selected = navigationState.identity === identity ? navigationState.view : initialView;
   const clanNeedsSetup = selected === 'clan' && needsSetup;
-  const current = user && (actionPending || clanNeedsSetup) ? 'account' : selected;
+  const canViewUsage = user?.isSiteAdmin === true;
+  const current = selected === 'usage' && !canViewUsage ? initialView
+    : user && (actionPending || clanNeedsSetup) ? 'account' : selected;
   const setupNotice = useRef(null);
   useEffect(() => {
     if (clanNeedsSetup) setupNotice.current?.focus();
@@ -98,6 +103,7 @@ function App() {
         ]
       : []),
     ['explore', t('◈ Explorador')],
+    ...(canViewUsage ? [['usage', t('Estadísticas')]] : []),
   ];
   function navigation(className) {
     return (
@@ -108,11 +114,17 @@ function App() {
         {items.map(([value, label]) => (
           <button
             key={value}
-            className={'nav ' + (current === value ? 'active' : '')}
+            className={'nav ' + (current === value ? 'active' : '') + (value === 'usage' ? ' usage-nav' : '')}
+            title={value === 'usage' ? label : undefined}
             aria-current={current === value ? 'page' : undefined}
             onClick={() => setView(value)}
           >
-            {label}
+            {value === 'usage' ? <>
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M3 3v14h14M7 13V9m4 4V4m4 9V7"/>
+              </svg>
+              <span>{label}</span>
+            </> : label}
           </button>
         ))}
       </nav>
@@ -187,6 +199,11 @@ function App() {
           />
         )}
         {ready && current === 'explore' && <Explorer />}
+        {ready && canViewUsage && current === 'usage' && (
+          <React.Suspense fallback={<p role="status">{t('Cargando…')}</p>}>
+            <SiteUsage key={user.id} />
+          </React.Suspense>
+        )}
         {disclaimer}
       </main>
     </div>
