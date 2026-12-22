@@ -1,0 +1,50 @@
+.reminder-channels {
+  display: inline-flex;
+  background: #101620;
+  border: 1px solid #303b4d;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.reminder-channels button {
+  background: transparent;
+  color: #b4bed0;
+  min-width: 0;
+  padding: 10px 18px;
+}
+.reminder-channels button:hover { color: white; }
+.reminder-channels button[aria-pressed=true]:first-child { background: #224738; color: #adf0cd; }
+.reminder-channels button[aria-pressed=true]:last-child { background: #383e74; color: #e4e7ff; }
+.discord-reminders { font-size: 14px; color: #e3e8f5; overflow-wrap: anywhere; }
+.discord-reminders p { color: #b4bed0; font-size: 13px; }
+.discord-head, .discord-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.discord-person { padding: 10px 0; border-top: 1px solid #303b4d; }
+.discord-head > div, .discord-person > div { margin-right: auto; }
+.discord-reminders small { display: block; color: #aebbd3; font-size: 12px; margin-top: 4px; }
+.discord-reminders form { align-items: end; flex-wrap: wrap; margin: 12px 0 18px; }
+.discord-reminders form label {
+  flex: 1 1 190px;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  font-size: 12px;
+  color: #bec8d9;
+  background: none;
+  border: 0;
+}
+.discord-reminders form :is(input,select) { width: 100%; min-width: 0; }
+.discord-war { background: #131926; padding: 16px; border: 1px solid #343e57; border-radius: 10px; margin-top: 14px; }
+.discord-war button { background: #5762d5; color: white; }
+.discord-war button:enabled:hover { background: #6874e8; }
+.discord-mentions { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.discord-mentions span { color: #c9ceff; background: #2a3258; padding: 4px 8px; border-radius: 5px; font-size: 13px; }
+@media (max-width: 650px) {
+  .discord-reminders form button, .discord-war button { width: 100%; }
+}

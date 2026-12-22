@@ -1,0 +1,64 @@
+.reminder-template {
+  margin: 16px 0;
+  border: 1px solid #303b4d;
+  background: #111722;
+  border-radius: 9px;
+  font-size: 13px;
+  color: #b4bed0;
+}
+.reminder-template summary {
+  padding: 13px 16px;
+  color: #edf1f8;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.reminder-template summary small {
+  margin-left: 10px;
+  color: #b4bed0;
+  font-weight: 400;
+}
+.reminder-template form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 16px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #303b4d;
+}
+.reminder-template label { color: inherit; font: inherit; padding: 0; background: none; border: 0; }
+.reminder-template textarea, .template-preview {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.reminder-template textarea {
+  color: #f2f5fb;
+  background: #1a2230;
+  border: 1px solid #3a485f;
+  resize: vertical;
+}
+.template-preview { white-space: pre-wrap; color: #dcf6ea; background: #19372f; }
+.template-fields, .template-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.template-fields { margin-top: 10px; }
+.template-fields button {
+  background: #273244;
+  color: #efc479;
+  font-weight: 500;
+  font-size: 12px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.template-fields button:hover { background: #36445c; }
+.template-fields small { margin-left: auto; }
+.template-actions { grid-column: 1 / -1; }
+.template-actions [role="status"] { color: #9bddbc; }
+.template-actions [role="alert"] { color: #ffb5a9; }
