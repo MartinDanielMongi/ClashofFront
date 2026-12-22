@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client';
 import { AuthProvider, useAuth } from './auth.jsx';
 import Account from './Account.jsx';
+import { useSignupInvite } from './SignupInvite.jsx';
 import AccountHome from './AccountHome.jsx';
 import ClanDashboard from './ClanDashboard.jsx';
 import Explorer from './Explorer.jsx';
@@ -59,6 +60,7 @@ function App() {
   );
   const { user, ready, sessionError, retrySession, actionPending } = useAuth();
   const [dialog, setDialog] = useState(actionPending ? 'login' : null);
+  const openLogin = () => setDialog('login');
   useEffect(() => {
     if (ready && ((user && dialog === 'login') || (!user && dialog === 'settings'))) setDialog(null);
   }, [ready, user, dialog]);
@@ -90,6 +92,9 @@ function App() {
   const canViewUsage = user?.isSiteAdmin === true;
   const current = selected === 'usage' && !canViewUsage ? initialView
     : user && (actionPending || clanNeedsSetup) ? 'account' : selected;
+  const skipInvite = useSignupInvite({
+    ready, blocked: Boolean(user || sessionError || actionPending || dialog || current !== 'explore'), setDialog,
+  });
   const setupNotice = useRef(null);
   useEffect(() => {
     if (clanNeedsSetup) setupNotice.current?.focus();
@@ -152,7 +157,7 @@ function App() {
               className="login-trigger"
               aria-haspopup="dialog"
               disabled={!ready}
-              onClick={() => setDialog('login')}
+              onClick={openLogin}
             >
               {t("Iniciar sesión")}
             </button>
@@ -186,9 +191,10 @@ function App() {
           <Account
             active={current === 'account'}
             settings={hasSettings}
-            open={user ? hasSettings && dialog === 'settings' : dialog === 'login'}
+            open={user ? hasSettings && dialog === 'settings' : dialog === 'login' || dialog === 'invite'}
+            invite={dialog === 'invite'}
             onClose={() => setDialog(null)}
-            onReset={() => setDialog('login')}
+            onOpenLogin={openLogin}
           />
         </div>
         {ready && current === 'clan' && user && !needsSetup && !actionPending && (
@@ -198,7 +204,7 @@ function App() {
             openSettings={openSettings}
           />
         )}
-        {ready && current === 'explore' && <Explorer />}
+        {ready && current === 'explore' && <Explorer onSearchStart={skipInvite} />}
         {ready && canViewUsage && current === 'usage' && (
           <React.Suspense fallback={<p role="status">{t('Cargando…')}</p>}>
             <SiteUsage key={user.id} />

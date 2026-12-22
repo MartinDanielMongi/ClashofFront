@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 import { request, useAuth } from './auth.jsx';
 import { HelpHeading } from './Help.jsx';
+import SignupInvite from './SignupInvite.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 
 function actionToken(name) {
@@ -30,7 +31,7 @@ function formatPlayerTag(event) {
   input.setCustomValidity('');
 }
 
-export default function Account({ open, onClose, onReset, active, settings }) {
+export default function Account({ open, invite, onClose, onOpenLogin, active, settings }) {
   const dialog = useRef(null);
   const { user, setUser, ready, setActionPending } = useAuth();
   const [mode, setMode] = useState('login');
@@ -62,9 +63,11 @@ export default function Account({ open, onClose, onReset, active, settings }) {
       setError('');
     }
     node.showModal();
-    if (!settings) node.querySelector('input')?.focus();
     return () => node.close();
   }, [open, ready, settings]);
+  useEffect(() => {
+    if (open && ready && !settings) dialog.current?.querySelector(invite ? 'h3' : 'input')?.focus();
+  }, [open, ready, settings, invite]);
   function dismiss() {
     dialog.current?.querySelector('form')?.reset();
     switchMode('login');
@@ -117,7 +120,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
       setResetToken('');
       setVerification('');
       setUser(null);
-      onReset();
+      onOpenLogin();
       setClan(null);
       setNote('');
       setMode('login');
@@ -456,7 +459,12 @@ export default function Account({ open, onClose, onReset, active, settings }) {
         if (e.target === e.currentTarget) dismiss();
       }}
     >
-      {open && content}
+      {open && (invite ? (
+        <SignupInvite onDismiss={dismiss} onChoose={next => {
+          switchMode(next);
+          onOpenLogin();
+        }} />
+      ) : content)}
     </dialog>
   );
 }

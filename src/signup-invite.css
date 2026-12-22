@@ -1,0 +1,47 @@
+.signup-invite {
+  --inset: clamp(18px, 5vw, 30px);
+  position: relative;
+  padding: 0 var(--inset) 20px;
+  border-radius: inherit;
+  border: 1px solid #394150;
+  overflow: hidden;
+}
+.signup-invite::before {
+  content: "";
+  display: block;
+  margin: 0 calc(-1 * var(--inset)) -6px;
+  height: clamp(105px, 23dvh, 168px);
+  background:
+    linear-gradient(transparent 38%, #151a24 99%),
+    url('/mi-clan.webp') 64% 35% / cover;
+}
+.signup-invite .close-login {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  box-shadow: 0 2px 12px #0006;
+}
+.signup-invite h3 { text-align: center; outline: none; }
+.signup-invite ul {
+  display: grid;
+  gap: 13px;
+  padding: 0;
+  margin: 22px auto 25px;
+  width: fit-content;
+  list-style: none;
+  color: #d5dce8;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.signup-invite li { display: flex; gap: 12px; align-items: center; }
+.signup-invite svg { flex: none; color: #e6b75f; }
+.signup-invite :is(.invite-register, .invite-skip) {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  padding: 13px;
+  border-radius: 8px;
+}
+.signup-invite .invite-skip { background: transparent; color: #d5dce8; margin-top: 5px; }
+.signup-invite .invite-skip:hover { background: #242b39; }
+.signup-invite .login-switch { margin-top: 8px; padding-top: 14px; }

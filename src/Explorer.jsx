@@ -3,7 +3,7 @@ import ClanComparison from './ClanComparison.jsx';
 import React, { useEffect, useState } from 'react';
 import ClanOverview from './ClanOverview.jsx';
 
-export default function Explorer() {
+export default function Explorer({ onSearchStart }) {
   const [kind, setKind] = useState('clans'),
     [tag, setTag] = useState(''),
     [query, setQuery] = useState(null);
@@ -46,6 +46,7 @@ export default function Explorer() {
     <>
       <h1 className="explorer-title">{t("Buscar clan o jugador")}</h1>
       <form
+        onFocus={onSearchStart}
         onSubmit={(event) => {
           event.preventDefault();
           if (tag.trim()) setQuery({ kind, tag: tag.trim() });
