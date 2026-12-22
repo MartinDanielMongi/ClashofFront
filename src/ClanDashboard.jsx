@@ -1,5 +1,5 @@
+import { t } from './i18n.js';
 import ClanTools, { ToolNav } from './ClanTools.jsx';
-import Reminders from './Reminders.jsx';
 import History from './History.jsx';
 import React, { useCallback, useState } from 'react';
 import useDashboard from './useDashboard.js';
@@ -21,11 +21,11 @@ export default function ClanDashboard({ openAccount, openSettings }) {
   const canPlan = result?.role === 'leader' || result?.role === 'coLeader';
   const activeTab = !clan ? 'village' : tab === 'formation' && !canPlan ? 'overview' : tab;
   return (
-    <section className="dashboard" aria-label="Panel de jugador">
+    <section className="dashboard" aria-label={t("Panel de jugador")}>
       <div className="dashboard-heading">
         <div>
-          <div className="eyebrow">{clan ? 'MI CLAN' : 'MI ALDEA'}</div>
-          <h1>{clan?.name || player?.name || 'Mi panel'}</h1>
+          <div className="eyebrow">{clan ? t('MI CLAN') : t('MI ALDEA')}</div>
+          <h1>{clan?.name || player?.name || t('Mi panel')}</h1>
           {player && (
             <p>
               {clan && (
@@ -33,35 +33,35 @@ export default function ClanDashboard({ openAccount, openSettings }) {
                   {player.name || player.tag} · <strong className="gold">{role}</strong> ·{' '}
                 </>
               )}
-              {clan ? clan.tag + ' · ' + clan.memberList.length + ' miembros' : player.tag}
+              {clan ? clan.tag + ' · ' + (clan.memberList.length === 1 ? t('1 miembro') : clan.memberList.length + t(' miembros')) : player.tag}
             </p>
           )}
         </div>
         <button disabled={loading} onClick={() => setVersion((v) => v + 1)}>
-          Actualizar panel
+          {t("Actualizar panel")}
         </button>
       </div>
       {loading && (
         <div className="panel" role="status">
-          Cargando tu aldea…
+          {t("Cargando tu aldea…")}
         </div>
       )}
       {error && (
         <section className="panel">
-          <h3>No se pudo abrir el panel</h3>
+          <h3>{t("No se pudo abrir el panel")}</h3>
           <p role="alert" className="error">
-            {error}
+            {t(error)}
           </p>
           <div className="dashboard-actions">
-            <button onClick={() => setVersion((v) => v + 1)}>Reintentar</button>
-            <button onClick={openAccount}>Ver mi aldea</button>
+            <button onClick={() => setVersion((v) => v + 1)}>{t("Reintentar")}</button>
+            <button onClick={openAccount}>{t("Ver mi aldea")}</button>
           </div>
         </section>
       )}
       {result && !clan && (
         <>
           <div className="stats">
-            {['Ayuntamiento', 'Experiencia', 'Trofeos', 'Estrellas de guerra'].map((label, i) => (
+            {[t('Ayuntamiento'), t('Experiencia'), t('Trofeos'), t('Estrellas de guerra')].map((label, i) => (
               <article key={label}>
                 <small>{label}</small>
                 <strong>
@@ -72,8 +72,8 @@ export default function ClanDashboard({ openAccount, openSettings }) {
           </div>
           <p className="reminder-banner">
             {result.membershipPending
-              ? 'Estamos esperando que el clan confirme tu incorporación. Actualizá el panel en unos minutos.'
-              : 'Estás sin clan. Podés gestionar tus mejoras y alertas. Cuando te unas a uno, actualizá el panel para ver sus guerras, bases y premios.'}
+              ? t('Estamos esperando que el clan confirme tu incorporación. Actualizá el panel en unos minutos.')
+              : t('Estás sin clan. Podés gestionar tus mejoras y alertas. Cuando te unas a uno, actualizá el panel para ver sus guerras, bases y premios.')}
           </p>
         </>
       )}
@@ -91,15 +91,16 @@ export default function ClanDashboard({ openAccount, openSettings }) {
       )}
       {clan && activeTab === 'overview' && (
         <>
-          {isLeader && (
-            <nav className="dashboard-links" aria-label="Administración del clan">
-              <button className="admin-entry" aria-haspopup="dialog" onClick={openSettings}>
-                Administrar clan
-              </button>
-            </nav>
-          )}
-          {canPlan && <Reminders key={'reminders:' + clan.tag} clanTag={clan.tag} isLeader={isLeader} />}
-          <ClanOverview collapsible result={result} refreshKey={version} onHistoryChange={historyChanged} />
+          <ClanOverview collapsible result={result} refreshKey={version} onHistoryChange={historyChanged}
+            reminderAccess={canPlan ? { isLeader } : null}>
+            {isLeader && (
+              <nav className="dashboard-links" aria-label={t("Administración del clan")}>
+                <button className="admin-entry" aria-haspopup="dialog" onClick={openSettings}>
+                  {t("Administrar clan")}
+                </button>
+              </nav>
+            )}
+          </ClanOverview>
           <History
             key={clan.tag}
             clanTag={clan.tag}

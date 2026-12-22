@@ -1,7 +1,8 @@
+import { t } from './i18n.js';
 export function starSheet(ranking, wars, feeders = []) {
   const complete = wars.filter((w) => w.coverage === 'final');
   const people = new Map(
-    ranking.map(({ name, tag }) => [tag, { name, tag, status: 'member', location: 'En el clan' }]),
+    ranking.map(({ name, tag }) => [tag, { name, tag, status: 'member', location: t('En el clan') }]),
   );
   const affiliates = new Map(feeders.flatMap((f) => (f.players ?? []).map((tag) => [tag, f.name || f.tag])));
   for (const w of wars) {
@@ -12,7 +13,7 @@ export function starSheet(ranking, wars, feeders = []) {
         tag,
         name: w.names?.[tag] ?? tag,
         status: cantera ? 'feeder' : 'outside',
-        location: cantera ? 'Cantera · ' + cantera : 'Fuera del clan',
+        location: cantera ? t('Cantera · ') + cantera : t('Fuera del clan'),
       });
     }
   }
@@ -37,12 +38,12 @@ export function asCsv(entries, wars, pool) {
   };
   const rows = [
     [
-      'Jugador',
+      t('Jugador'),
       'Tag',
-      'Estrellas',
-      'Guerras jugadas',
-      'Estado actual',
-      'En el sorteo',
+      t('Estrellas'),
+      t('Guerras jugadas'),
+      t('Estado actual'),
+      t('En el sorteo'),
       ...wars.map((w) => w.end.slice(0, 10) + ' ' + w.kind + ' ' + w.opponent),
     ],
   ];
@@ -53,7 +54,7 @@ export function asCsv(entries, wars, pool) {
       m.points,
       m.played,
       m.location,
-      pool.includes(m) ? 'Sí' : '',
+      pool.includes(m) ? t('Sí') : '',
       ...wars.map((w) => cell(w, m.tag)),
     ]);
   return '\uFEFF' + rows.map((row) => row.map(quote).join(';')).join('\r\n');

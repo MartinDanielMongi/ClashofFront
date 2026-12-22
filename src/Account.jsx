@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { request, useAuth } from './auth.jsx';
 import { HelpHeading } from './Help.jsx';
 import React, { useEffect, useRef, useState } from 'react';
@@ -137,7 +138,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
         })
       }
     >
-      Cerrar sesión
+      {t("Cerrar sesión")}
     </button>
   );
   const content = (
@@ -145,19 +146,19 @@ export default function Account({ open, onClose, onReset, active, settings }) {
       <div className="panel-title">
         <h3 id="account-title" tabIndex={-1}>
           {resetToken
-            ? 'Crear nueva contraseña'
+            ? t('Crear nueva contraseña')
             : user
               ? user.playerTag
-                ? 'Ajustes de cuenta'
-                : 'Mi aldea'
+                ? t('Ajustes de cuenta')
+                : t('Mi aldea')
               : mode === 'forgot'
-                ? 'Recuperar contraseña'
+                ? t('Recuperar contraseña')
                 : mode === 'register'
-                  ? 'Crear cuenta'
-                  : 'Iniciar sesión'}
+                  ? t('Crear cuenta')
+                  : t('Iniciar sesión')}
         </h3>
         {!user || settings ? (
-          <button className="close-login" aria-label="Cerrar" onClick={dismiss}>
+          <button className="close-login" aria-label={t("Cerrar")} onClick={dismiss}>
             ×
           </button>
         ) : (
@@ -165,15 +166,15 @@ export default function Account({ open, onClose, onReset, active, settings }) {
         )}
       </div>
       {!ready ? (
-        <p>Cargando cuenta…</p>
+        <p>{t("Cargando cuenta…")}</p>
       ) : resetToken ? (
         <>
           <p>
-            Elegí una contraseña de 12 a 128 caracteres. Al guardarla cerraremos todas tus sesiones anteriores.
+            {t("Elegí una contraseña de 12 a 128 caracteres. Al guardarla cerraremos todas tus sesiones anteriores.")}
           </p>
           <form onSubmit={reset}>
             <label>
-              Nueva contraseña
+              {t("Nueva contraseña")}
               <input
                 name="password"
                 type="password"
@@ -184,7 +185,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
               />
             </label>
             <label>
-              Repetir nueva contraseña
+              {t("Repetir nueva contraseña")}
               <input
                 name="confirmation"
                 type="password"
@@ -194,7 +195,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                 required
               />
             </label>
-            <button disabled={busy}>{busy ? 'Guardando…' : 'Guardar contraseña'}</button>
+            <button disabled={busy}>{busy ? t('Guardando…') : t('Guardar contraseña')}</button>
           </form>
           <button
             disabled={busy}
@@ -203,23 +204,23 @@ export default function Account({ open, onClose, onReset, active, settings }) {
               switchMode('forgot');
             }}
           >
-            Solicitar otro enlace
+            {t("Solicitar otro enlace")}
           </button>
         </>
       ) : !user || mode === 'forgot' ? (
         <>
           {mode === 'forgot' ? (
             <>
-              <p>Ingresá el email de tu cuenta. Te enviaremos un enlace que vence en 20 minutos.</p>
+              <p>{t("Ingresá el email de tu cuenta. Te enviaremos un enlace que vence en 20 minutos.")}</p>
               <form onSubmit={forgot}>
                 <label>
                   Email
                   <input name="email" type="email" autoComplete="email" maxLength={254} required />
                 </label>
-                <button disabled={busy}>{busy ? 'Enviando…' : 'Enviar enlace'}</button>
+                <button disabled={busy}>{busy ? t('Enviando…') : t('Enviar enlace')}</button>
               </form>
               <button disabled={busy} onClick={() => switchMode('login')}>
-                Volver a iniciar sesión
+                {t("Volver a iniciar sesión")}
               </button>
             </>
           ) : (
@@ -230,7 +231,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                   <input name="email" type="email" autoComplete="email" maxLength={254} required />
                 </label>
                 <label>
-                  Contraseña
+                  {t("Contraseña")}
                   <input
                     name="password"
                     type="password"
@@ -241,22 +242,22 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                   />
                 </label>
                 <button disabled={busy}>
-                  {busy ? 'Procesando…' : mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
+                  {busy ? t('Procesando…') : mode === 'login' ? t('Ingresar') : t('Crear cuenta')}
                 </button>
               </form>
               {mode === 'register' ? (
                 <p>
-                  Usá una contraseña de al menos 12 caracteres. Te enviaremos un enlace para verificar tu correo.
+                  {t("Usá una contraseña de al menos 12 caracteres. Te enviaremos un enlace para verificar tu correo.")}
                 </p>
               ) : (
                 <button disabled={busy} onClick={() => switchMode('forgot')}>
-                  Olvidé mi contraseña
+                  {t("Olvidé mi contraseña")}
                 </button>
               )}
               <div className="login-switch">
-                {mode === 'login' ? '¿Todavía no tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
+                {mode === 'login' ? t('¿Todavía no tenés cuenta?') : t('¿Ya tenés cuenta?')}{' '}
                 <button disabled={busy} onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}>
-                  {mode === 'login' ? 'Registrarme' : 'Iniciar sesión'}
+                  {mode === 'login' ? t('Registrarme') : t('Iniciar sesión')}
                 </button>
               </div>
             </>
@@ -266,14 +267,14 @@ export default function Account({ open, onClose, onReset, active, settings }) {
         <>
           {settings ? (
             <dl className="settings-info">
-              <dt>Correo verificado</dt>
+              <dt>{t("Correo verificado")}</dt>
               <dd>{user.email}</dd>
-              <dt>Jugador vinculado</dt>
+              <dt>{t("Jugador vinculado")}</dt>
               <dd className="gold">{user.playerTag}</dd>
             </dl>
           ) : (
             <p>
-              {user.email} · {user.emailVerified ? 'Correo verificado' : 'Correo pendiente de verificación'}
+              {user.email} · {user.emailVerified ? t('Correo verificado') : t('Correo pendiente de verificación')}
             </p>
           )}
           {user.emailVerified && verification && (
@@ -284,14 +285,13 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                 setMessage('Tu correo ya está verificado.');
               }}
             >
-              Continuar al panel
+              {t("Continuar al panel")}
             </button>
           )}
           {!user.emailVerified ? (
             <>
               <p>
-                Revisá tu correo y abrí el enlace. Si cambiaste de navegador, iniciá sesión con esta cuenta antes
-                de confirmar.
+                {t("Revisá tu correo y abrí el enlace. Si cambiaste de navegador, iniciá sesión con esta cuenta antes de confirmar.")}
               </p>
               {verification && (
                 <button
@@ -305,24 +305,24 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                     })
                   }
                 >
-                  Confirmar mi correo
+                  {t("Confirmar mi correo")}
                 </button>
               )}
               <button
                 disabled={busy}
                 onClick={() => run(async () => setMessage((await request('resend-email', {})).message))}
               >
-                Reenviar correo
+                {t("Reenviar correo")}
               </button>
             </>
           ) : (
             <>
-              {!settings && user.playerTag && <p>Jugador vinculado: {user.playerTag}</p>}
+              {!settings && user.playerTag && <p>{t("Jugador vinculado:")} {user.playerTag}</p>}
               {!user.playerTag && (
-                <HelpHeading title="Vincular aldea" level="h3">
-                  <p>Podés vincular tu aldea aunque estés sin clan.</p>
-                  <p><strong>Tag del jugador.</strong> Copialo desde tu perfil de Clash of Clans. Empieza con #, por ejemplo #2P8YQ9LG.</p>
-                  <p><strong>Token del juego.</strong> Abrí Ajustes → Más ajustes → Token de API → Mostrar. Copiá el token en el formulario para verificar que la aldea es tuya.</p>
+                <HelpHeading title={t("Vincular aldea")} level="h3">
+                  <p>{t("Podés vincular tu aldea aunque estés sin clan.")}</p>
+                  <p><strong>{t("Tag del jugador.")}</strong> {t("Copialo desde tu perfil de Clash of Clans. Empieza con #, por ejemplo #2P8YQ9LG.")}</p>
+                  <p><strong>{t("Token del juego.")}</strong> {t("Abrí Ajustes → Más ajustes → Token de API → Mostrar. Copiá el token en el formulario para verificar que la aldea es tuya.")}</p>
                 </HelpHeading>
               )}
               {!user.playerTag && (
@@ -354,7 +354,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                   }}
                 >
                   <label>
-                    Tag del jugador
+                    {t("Tag del jugador")}
                     <input
                       name="playerTag"
                       placeholder="#2P8YQ9LG"
@@ -366,23 +366,23 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                       pattern="#[0289PYLQGRJCUV]{3,15}"
                       onInput={formatPlayerTag}
                       onInvalid={(event) =>
-                        event.currentTarget.setCustomValidity('Ingresá el tag de tu perfil, por ejemplo #2P8YQ9LG.')
+                        event.currentTarget.setCustomValidity(t('Ingresá el tag de tu perfil, por ejemplo #2P8YQ9LG.'))
                       }
                     />
                   </label>
                   <label>
-                    Token del juego
+                    {t("Token del juego")}
                     <input
                       name="gameToken"
                       type="password"
                       autoComplete="one-time-code"
-                      placeholder="Token de API del juego"
+                      placeholder={t("Token de API del juego")}
                       onInput={(event) => clearAutofill(event.currentTarget)}
                       required
                       maxLength={128}
                     />
                   </label>
-                  <button disabled={busy}>Verificar y vincular</button>
+                  <button disabled={busy}>{t("Verificar y vincular")}</button>
                 </form>
               )}
               {user.playerTag && user.isLeader && (
@@ -398,7 +398,7 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                       })
                     }
                   >
-                    Abrir administración
+                    {t("Abrir administración")}
                   </button>
                   {clan && clan.tag === user.clanTag && (
                     <form
@@ -414,16 +414,16 @@ export default function Account({ open, onClose, onReset, active, settings }) {
                         {clan.name} · {clan.tag}
                       </h3>
                       <label>
-                        Nota interna del clan
+                        {t("Nota interna del clan")}
                         <textarea
                           value={note}
                           onChange={(event) => setNote(event.target.value)}
                           maxLength={2000}
                         />
                       </label>
-                      <button disabled={busy}>Guardar nota</button>
+                      <button disabled={busy}>{t("Guardar nota")}</button>
                       <p>
-                        Se comprueba tu liderazgo con Supercell al abrir y guardar. Esta nota se guarda en la app.
+                        {t("Se comprueba tu liderazgo con Supercell al abrir y guardar. Esta nota se guarda en la app.")}
                       </p>
                     </form>
                   )}
@@ -435,10 +435,10 @@ export default function Account({ open, onClose, onReset, active, settings }) {
       )}
       {error && (
         <p role="alert" className="error">
-          {error}
+          {t(error)}
         </p>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{t(message)}</p>}
       {settings && <div className="settings-footer">{logout}</div>}
     </section>
   );

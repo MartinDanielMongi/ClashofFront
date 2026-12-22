@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './help.css';
@@ -70,7 +71,7 @@ export default function Help({ title, children }) {
         ref={trigger}
         type="button"
         className="help-button"
-        aria-label={'Ayuda sobre ' + title}
+        aria-label={t('Ayuda sobre ') + title}
         aria-describedby={hovered ? previewId : undefined}
         aria-haspopup="dialog"
         onPointerEnter={(event) => {
@@ -98,7 +99,7 @@ export default function Help({ title, children }) {
           <strong>{title}</strong>
           {content}
         </div>,
-        document.body,
+        trigger.current.closest('dialog') ?? document.body,
       )}
       {createPortal(
         <dialog
@@ -112,7 +113,7 @@ export default function Help({ title, children }) {
           <div className="help-content">
             <div className="help-heading">
               <h2 id={titleId}>{title}</h2>
-              <button type="button" aria-label="Cerrar ayuda" onClick={() => dialog.current.close()}>
+              <button type="button" aria-label={t("Cerrar ayuda")} onClick={() => dialog.current.close()}>
                 ×
               </button>
             </div>

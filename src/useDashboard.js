@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { useEffect, useState } from 'react';
 import { request, useAuth } from './auth.jsx';
 
@@ -34,6 +35,6 @@ export default function useDashboard() {
     return () => controller.abort();
   }, [user.id, user.playerTag, version, setUser]);
   const role =
-    { leader: 'Líder', coLeader: 'Colíder', admin: 'Veterano', member: 'Miembro' }[result?.role] ?? 'Miembro';
+    { leader: t('Líder'), coLeader: t('Colíder'), admin: t('Veterano'), member: t('Miembro') }[result?.role] ?? t('Miembro');
   return { result, loading, error, version, setVersion, role };
 }

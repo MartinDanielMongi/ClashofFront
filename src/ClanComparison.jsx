@@ -1,10 +1,11 @@
+import { t, locale } from './i18n.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { request, useAuth } from './auth.jsx';
 import { simulate, swap } from './lineup.js';
 import { HelpHeading } from './Help.jsx';
 import './comparison.css';
 
-const number = (value) => value.toLocaleString('es-AR', { maximumFractionDigits: 1 });
+const number = (value) => value.toLocaleString(locale, { maximumFractionDigits: 1 });
 const metrics = [
   ['townHall', 'Ayuntamiento', ''],
   ['heroes', 'Héroes', '%'],
@@ -18,7 +19,7 @@ function Metrics({ left, right }) {
     <dl className="match-metrics">
       {metrics.map(([key, title, unit]) => (
         <div key={key}>
-          <dt>{title}</dt>
+          <dt>{t(title)}</dt>
           <dd className={left[key] > right[key] ? 'higher' : ''}>
             {number(left[key])}
             {unit}
@@ -37,7 +38,7 @@ function Side({ team, own, editing, toggle }) {
   return (
     <div className="match-side">
       <span>
-        {own ? 'TU CLAN' : 'RIVAL'} · {team.tag}
+        {own ? t('TU CLAN') : t('RIVAL')} · {team.tag}
       </span>
       <h3>{team.name}</h3>
       <strong>
@@ -47,17 +48,17 @@ function Side({ team, own, editing, toggle }) {
         <div style={{ width: team.average.score + '%' }} />
       </div>
       <small>
-        {team.players.length} de {team.evaluated} jugadores
+        {team.players.length} {t("de")} {team.evaluated} {t("jugadores")}
       </small>
       <small className="match-delta">
-        {team.changes ? number(team.delta) + ' pts vs. automática' : 'Automática'}
+        {team.changes ? number(team.delta) + t(' pts vs. automática') : t('Automática')}
       </small>
       {team.reserves.length ? (
         <button type="button" aria-expanded={editing} onClick={toggle}>
-          {editing ? 'Cerrar cambios' : 'Cambiar jugador'}
+          {editing ? t('Cerrar cambios') : t('Cambiar jugador')}
         </button>
       ) : (
-        <small className="match-none">Sin suplentes</small>
+        <small className="match-none">{t("Sin suplentes")}</small>
       )}
     </div>
   );
@@ -66,7 +67,7 @@ function Side({ team, own, editing, toggle }) {
 function PlayerSelect({ title, players, value, onChange }) {
   return (
     <label>
-      {title}
+      {t(title)}
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         {players.map((p) => (
           <option key={p.tag} value={p.tag}>
@@ -82,13 +83,13 @@ function Exchange({ team, onSwap }) {
   const [outgoing, setOutgoing] = useState(team.players.at(-1).tag);
   const [incoming, setIncoming] = useState(team.reserves[0].tag);
   return (
-    <div role="group" aria-label={'Cambios en ' + team.name} className="match-exchange">
-      <h4>Cambio en {team.name}</h4>
+    <div role="group" aria-label={t('Cambios en ') + team.name} className="match-exchange">
+      <h4>{t("Cambio en")} {team.name}</h4>
       <div>
-        <PlayerSelect title="Sale" players={team.players} value={outgoing} onChange={setOutgoing} />
-        <PlayerSelect title="Entra" players={team.reserves} value={incoming} onChange={setIncoming} />
+        <PlayerSelect title={t("Sale")} players={team.players} value={outgoing} onChange={setOutgoing} />
+        <PlayerSelect title={t("Entra")} players={team.reserves} value={incoming} onChange={setIncoming} />
         <button type="button" onClick={() => onSwap(swap(team, outgoing, incoming))}>
-          Aplicar cambio
+          {t("Aplicar cambio")}
         </button>
       </div>
     </div>
@@ -145,7 +146,7 @@ function Prediction({ data }) {
     <div className="match-results">
       <div className="match-tools">
         <label>
-          Tamaño de guerra
+          {t("Tamaño de guerra")}
           <select
             value={size}
             onChange={(event) => {
@@ -161,14 +162,14 @@ function Prediction({ data }) {
           </select>
         </label>
         <button type="button" disabled={!custom} onClick={reset}>
-          Restaurar equipos
+          {t("Restaurar equipos")}
         </button>
       </div>
-      {custom && <p className="match-note">Cambiar el tamaño restablece las alineaciones.</p>}
+      {custom && <p className="match-note">{t("Cambiar el tamaño restablece las alineaciones.")}</p>}
       <div className="match-verdict" role="status" aria-atomic="true">
-        <h3>{favorite ? 'Ventaja para ' + winner.name : 'Guerra pareja'}</h3>
+        <h3>{favorite ? t('Ventaja para ') + winner.name : t('Guerra pareja')}</h3>
         <span>
-          {number(margin)} {margin === 1 ? 'punto' : 'puntos'} de diferencia
+          {number(margin)} {margin === 1 ? t('punto') : t('puntos')} {t("de diferencia")}
         </span>
       </div>
       <div className="match-teams">
@@ -176,37 +177,32 @@ function Prediction({ data }) {
         <Side team={away} editing={editing === 'away'} toggle={() => toggle('away')} />
       </div>
       {editing && <Exchange key={editing} team={editing === 'home' ? home : away} onSwap={change} />}
-      <HelpHeading title={`Promedios de los ${size} elegidos`} level="h4">
-        <p>El índice estima la fuerza de las aldeas. La estrategia, las defensas y la ejecución de los ataques pueden cambiar el resultado.</p>
-        <p>Los tamaños disponibles dependen de la cantidad de miembros de ambos clanes.</p>
+      <HelpHeading title={t("Promedios de los {} elegidos", size)} level="h4">
+        <p>{t("El índice estima la fuerza de las aldeas. La estrategia, las defensas y la ejecución de los ataques pueden cambiar el resultado.")}</p>
+        <p>{t("Los tamaños disponibles dependen de la cantidad de miembros de ambos clanes.")}</p>
         <p>
-          Evaluamos a todos los miembros, incluso si marcaron que no quieren participar. La selección automática
-          toma los {size} puntajes más altos de cada clan. Cada cambio recalcula el promedio de los titulares y su
-          diferencia con la selección automática. Con menos de {model.closeMargin} punto de diferencia, la guerra
-          se considera pareja.
+          {t("Evaluamos a todos los miembros, incluso si marcaron que no quieren participar. La selección automática toma los")} {size} {t("puntajes más altos de cada clan. Cada cambio recalcula el promedio de los titulares y su diferencia con la selección automática. Con menos de")} {model.closeMargin} {t("punto de diferencia, la guerra se considera pareja.")}
         </p>
         <ul>
           {metrics.map(([key, title]) => (
             <li key={key}>
-              {title} · hasta {model.weights[key]} puntos
+              {t(title)} {t("· hasta")} {model.weights[key]} {t("puntos")}
             </li>
           ))}
         </ul>
         <p>
-          El ayuntamiento suma en proporción a TH {model.townHallCap} y las estrellas de guerra acumuladas, hasta{' '}
-          {number(model.starCap)}. Estas reflejan experiencia y no aciertos recientes.
+          {t("El ayuntamiento suma en proporción a TH")} {model.townHallCap} {t("y las estrellas de guerra acumuladas, hasta")}{' '}
+          {number(model.starCap)}{t(". Estas reflejan experiencia y no aciertos recientes.")}
         </p>
         <p>
-          Los porcentajes indican nivel actual sobre nivel máximo en la aldea principal. Promediamos los cuatro
-          héroes más avanzados (los puestos vacíos valen cero), todas las unidades informadas por el juego,
-          incluidas las mascotas, y todos los hechizos, cada grupo por separado.
+          {t("Los porcentajes indican nivel actual sobre nivel máximo en la aldea principal. Promediamos los cuatro héroes más avanzados (los puestos vacíos valen cero), todas las unidades informadas por el juego, incluidas las mascotas, y todos los hechizos, cada grupo por separado.")}
         </p>
-        <p>Los perfiles se reutilizan hasta 5 minutos. El índice sobre 100 no es una probabilidad de victoria.</p>
-        <p>Abrí cada puesto para ver sus estadísticas. El orden refleja el puntaje individual, sin asignar objetivos de ataque.</p>
+        <p>{t("Los perfiles se reutilizan hasta 5 minutos. El índice sobre 100 no es una probabilidad de victoria.")}</p>
+        <p>{t("Abrí cada puesto para ver sus estadísticas. El orden refleja el puntaje individual, sin asignar objetivos de ataque.")}</p>
       </HelpHeading>
       <Metrics left={home.average} right={away.average} />
       <h4>
-        Alineación {size} vs. {size}
+        {t("Alineación")} {size} vs. {size}
       </h4>
       <div className="match-tags">
         <span>{home.name}</span>
@@ -229,13 +225,13 @@ export default function ClanComparison({ result }) {
   if (!ready || result.mode !== 'live') return null;
   const clan = result.data;
   const hint = !user
-    ? 'Iniciá sesión y vinculá tu aldea para comparar con tu clan.'
+    ? t('Iniciá sesión y vinculá tu aldea para comparar con tu clan.')
     : !user.emailVerified || !user.playerTag
-      ? 'Entrá en «Mi aldea» para verificar tu correo y vincular tu aldea.'
+      ? t('Entrá en «Mi aldea» para verificar tu correo y vincular tu aldea.')
       : user.clanTag === clan.tag
-        ? 'Este es tu clan. Buscá otro clan para comparar.'
+        ? t('Este es tu clan. Buscá otro clan para comparar.')
         : clan.members < 5
-          ? 'El rival necesita al menos 5 miembros para comparar.'
+          ? t('El rival necesita al menos 5 miembros para comparar.')
           : '';
   async function compare() {
     if (data) {
@@ -258,29 +254,29 @@ export default function ClanComparison({ result }) {
     }
   }
   return (
-    <section className="panel match" aria-label="Comparación de guerra">
+    <section className="panel match" aria-label={t("Comparación de guerra")}>
       <div className="match-head">
         <div>
-          <div className="eyebrow">SIMULADOR DE GUERRA</div>
-          <h3>Tu clan vs. {clan.name}</h3>
+          <div className="eyebrow">{t("SIMULADOR DE GUERRA")}</div>
+          <h3>{t("Tu clan vs.")} {clan.name}</h3>
           {!data && (
             <p role="status">
               {hint ||
                 (busy
-                  ? 'Consultando los perfiles de ambos clanes…'
-                  : 'Elegí el tamaño de la guerra y armá las dos alineaciones.')}
+                  ? t('Consultando los perfiles de ambos clanes…')
+                  : t('Elegí el tamaño de la guerra y armá las dos alineaciones.'))}
             </p>
           )}
         </div>
         {!hint && (
           <button type="button" disabled={busy} aria-expanded={!!data} onClick={compare}>
-            {busy ? 'Analizando…' : data ? 'Cerrar comparación' : error ? 'Reintentar' : 'Comparar con mi clan'}
+            {busy ? t('Analizando…') : data ? t('Cerrar comparación') : error ? t('Reintentar') : t('Comparar con mi clan')}
           </button>
         )}
       </div>
       {error && (
         <p role="alert" className="error">
-          {error}
+          {t(error)}
         </p>
       )}
       {data && !hint && <Prediction data={data} />}

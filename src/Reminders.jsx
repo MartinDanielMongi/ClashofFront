@@ -1,7 +1,9 @@
+import { t } from './i18n.js';
 import OverviewSection from './OverviewSection.jsx';
 import ReminderTemplate from './ReminderTemplate.jsx';
 import DiscordReminders from './DiscordReminders.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {request,useAuth} from './auth.jsx';
 
 function timeLeft(end){
@@ -9,7 +11,25 @@ function timeLeft(end){
  if(minutes<60)return `${minutes} min`;
  return `${Math.floor(minutes/60)} h${minutes%60?' '+minutes%60+' min':''}`;
 }
-export default function Reminders({clanTag,isLeader}){
+export default function ReminderButton({loading,kind,round,...props}){
+ const dialog=useRef(null);
+ const [open,setOpen]=useState(false);
+ const context=kind==='normal'?t('Guerra normal'):round?t('CWL · Ronda ')+round:'CWL';
+ const title=t('Recordatorios · ')+context;
+ return <>
+  <button type="button" aria-haspopup="dialog" disabled={loading} onClick={()=>{
+   setOpen(true);
+   dialog.current.showModal();
+  }}>{t("Recordatorios")}</button>
+  {createPortal(
+   <dialog className="reminder-dialog" ref={dialog} aria-label={title} onClose={()=>setOpen(false)}
+    onClick={event=>{if(event.target===event.currentTarget)dialog.current.close();}}>
+    {open&&<Reminders {...props} kind={kind} round={round} title={title} close={()=>dialog.current.close()}/>}
+   </dialog>,document.body)}
+ </>;
+}
+
+function Reminders({clanTag,isLeader,kind,round,active,title,close}){
  const {setUser}=useAuth();
  const templateVersion=useRef(0);
  const [channel,setChannel]=useState('whatsapp');
@@ -20,7 +40,7 @@ export default function Reminders({clanTag,isLeader}){
   try{
    const body=await request('reminders',undefined,'GET',{signal});
    if(signal?.aborted || version!==templateVersion.current)return;
-   if(body.clan.tag!==clanTag)throw new Error('Cambiaste de clan. Actualizá el panel.');
+   if(body.clan.tag!==clanTag)throw new Error(t('Cambiaste de clan. Actualizá el panel.'));
    setResult(body);setError('');
    if(!body.settings.enabled || !(body.canOpen ?? body.canManage))setFallback(null);
   }catch(err){
@@ -51,7 +71,7 @@ export default function Reminders({clanTag,isLeader}){
  async function openReminder(id){
   // La ventana se crea en el clic para evitar bloqueos de popups mientras se valida el ataque.
   const tab=window.open('about:blank','_blank');
-  if(tab){tab.opener=null;tab.document.title='Preparando recordatorio';tab.document.body.textContent='Verificando los ataques actuales…';}
+  if(tab){tab.opener=null;tab.document.title=t('Preparando recordatorio');tab.document.body.textContent=t('Verificando los ataques actuales…');}
   setBusy(true);setError('');setMessage('');setFallback(null);
   try{
    const link=await request('reminders/'+id+'/open',{});
@@ -63,67 +83,74 @@ export default function Reminders({clanTag,isLeader}){
  const canManage=isLeader && (result?.canManage ?? true);
  const canManageContacts=result?.canManageContacts ?? canManage;
  const canOpen=result?.canOpen ?? canManage;
- const pending=result ? [...result.reminders,...(result.preview ?? [])].filter(item=>Date.parse(item.endTime)>Date.now()) : [];
+ const pending=result && active ? [...result.reminders,...(result.preview ?? [])]
+  .filter(item=>item.kind===kind && (kind!=='cwl'||item.round===round) && Date.parse(item.endTime)>Date.now())
+  .map(item=>({...item,remaining:timeLeft(item.endTime),
+   progress:item.attacksUsed==null?'':`${item.attacksUsed}/${item.attackLimit}`})) : [];
  const unopened=pending.filter(item=>item.id!=null&&!item.lastOpened).length;
  function previewStatus(item){
-  if(!result.contacts.some(contact=>contact.tag===item.memberTag))return 'Sin teléfono';
-  if(!result.settings.enabled)return 'Desactivado';
-  return 'Pendiente de verificación';
+  if(!result.contacts.some(contact=>contact.tag===item.memberTag))return t('Sin teléfono');
+  if(!result.settings.enabled)return t('Desactivado');
+  return t('Pendiente de verificación');
  }
- const status = loading ? 'Consultando…' : error || result?.settings.lastError || result?.discord?.alerts.some(a=>a.error) ? 'Revisar recordatorios'
-  : pending.length ? `${pending.length} sin atacar` : 'Sin pendientes';
- return <OverviewSection id="clan-reminders" panel="reminders" title="Recordatorios" meta={status}
+ const emptyMessage=active?t('No hay ataques pendientes registrados.'):kind==='cwl'
+  ? t('Elegí una ronda en batalla para ver los ataques pendientes.')
+  : t('Los ataques pendientes aparecen cuando hay una guerra normal en batalla.');
+ return <OverviewSection enabled={false} panel="reminders" title={title}
   help={<>
-   <p>Discord publica un mensaje grupal con menciones a las cuentas vinculadas que siguen sin atacar. Solo el líder conecta el canal y activa el aviso automático. El líder y los colíderes pueden asociar IDs y enviar avisos manuales.</p>
-   <p>Durante toda la guerra o ronda de CWL, el líder y los colíderes pueden abrir WhatsApp para avisar a quienes todavía no atacaron y tienen teléfono cargado.</p>
-   <p>El líder y los colíderes pueden agregar, editar y quitar teléfonos en cualquier momento. Usá el código de país o, para celulares argentinos, los 10 dígitos con código de área.</p>
-   <p>Antes de abrir el chat verificamos los ataques. Confirmá el envío en WhatsApp.</p>
+   <p>{t("Los contactos, la plantilla y la configuración de cada canal se comparten entre guerra normal y CWL.")}</p>
+   <p>{t("Los jugadores aparecen hasta que usan todos sus ataques. En una guerra de dos ataques, 1/2 significa que todavía falta uno. En CWL alcanza con un ataque por ronda.")}</p>
+   <p>{t("Discord menciona a las cuentas vinculadas con ataques pendientes. Solo el líder conecta el canal y activa el aviso automático. El líder y los colíderes pueden asociar IDs y enviar avisos manuales.")}</p>
+   <p>{t("El líder y los colíderes pueden agregar, editar y quitar teléfonos en cualquier momento. Usá el código de país o, para celulares argentinos, los 10 dígitos con código de área.")}</p>
+   <p>{t("Antes de abrir el chat verificamos los ataques. Confirmá el envío en WhatsApp.")}</p>
   </>}
-  action={<button disabled={busy} onClick={()=>load()}>Actualizar recordatorios</button>}>
-  {loading&&<p role="status">Cargando recordatorios…</p>}{error&&<p className="error" role="alert">{error}</p>}
+  action={<>
+   <button className="text-button" disabled={busy} onClick={()=>load()}>{t("Actualizar")}</button>
+   <button className="close-reminders" aria-label={t("Cerrar recordatorios")} onClick={close}>×</button>
+  </>}>
+  {loading&&<p role="status">{t("Cargando recordatorios…")}</p>}{error&&<p className="error" role="alert">{t(error)}</p>}
   {result?.discord&&<>
-   <div className="reminder-channels" role="group" aria-label="Canal de recordatorios">
+   <div className="reminder-channels" role="group" aria-label={t("Canal de recordatorios")}>
     <button aria-pressed={channel==='whatsapp'} onClick={()=>setChannel('whatsapp')}>WhatsApp</button>
     <button aria-pressed={channel==='discord'} onClick={()=>setChannel('discord')}>Discord</button>
    </div>
    <div hidden={channel!=='discord'}>
     <DiscordReminders data={result.discord} clan={result.clan} members={result.members} canManage={canManage}
-     refresh={()=>load()} pending={pending.map(item=>({...item,remaining:timeLeft(item.endTime)}))}/>
+     refresh={()=>load()} pending={pending} emptyMessage={emptyMessage}/>
    </div>
   </>}
   <div hidden={!!result?.discord&&channel!=='whatsapp'}>
-  {message&&<p role="status">{message}</p>}
-  {canOpen&&fallback&&pending.some(item=>item.id===fallback.id)&&<p><a className="whatsapp-link" href={fallback.href} target="_blank" rel="noopener noreferrer" onClick={event=>{if(Date.now()>fallback.expiresAt){event.preventDefault();void openReminder(fallback.id);}}}>Abrir WhatsApp para {fallback.memberName}</a> · Tu navegador no abrió la ventana automáticamente.</p>}
+  {message&&<p role="status">{t(message)}</p>}
+  {canOpen&&fallback&&pending.some(item=>item.id===fallback.id)&&<p><a className="whatsapp-link" href={fallback.href} target="_blank" rel="noopener noreferrer" onClick={event=>{if(Date.now()>fallback.expiresAt){event.preventDefault();void openReminder(fallback.id);}}}>{t("Abrir WhatsApp para")} {fallback.memberName}</a> {t("· Tu navegador no abrió la ventana automáticamente.")}</p>}
   {result&&<>
-   {canManage&&<label className="reminder-toggle"><input type="checkbox" checked={!!result.settings.enabled} disabled={busy} onChange={event=>{const enabled=event.target.checked;run(()=>request('reminders/settings',{enabled},'PUT'));}}/>Habilitar recordatorios durante la guerra</label>}
+   {canManage&&<label className="reminder-toggle"><input type="checkbox" checked={!!result.settings.enabled} disabled={busy} onChange={event=>{const enabled=event.target.checked;run(()=>request('reminders/settings',{enabled},'PUT'));}}/>{t("Habilitar recordatorios durante la guerra")}</label>}
    {result.template&&<ReminderTemplate clan={result.clan} template={result.template} busy={busy}
-    sample={pending.length ? {...pending[0],remaining:timeLeft(pending[0].endTime)} : null} onSave={saveTemplate}/>}
-   {!!result.settings.lastError&&<p className="history-warning" role="status">{result.settings.lastError}</p>}
-   {!result.settings.enabled ? <p>La preparación de recordatorios está desactivada.</p>
-    : unopened>0 ? <div className="reminder-banner has-reminders" role="status">{unopened} {unopened===1?'recordatorio listo':'recordatorios listos'} para abrir en WhatsApp.</div>
-    : !pending.length && <p>No hay jugadores sin atacar en las guerras activas registradas.</p>}
+    sample={pending[0] ?? {kind,round}} onSave={saveTemplate}/>}
+   {!!result.settings.lastError&&<p className="history-warning" role="status">{t(result.settings.lastError)}</p>}
+   {!result.settings.enabled ? <p>{t("La preparación de recordatorios está desactivada.")}</p>
+    : unopened>0 ? <div className="reminder-banner has-reminders" role="status">{unopened} {unopened===1?t('recordatorio listo'):t('recordatorios listos')} {t("para abrir en WhatsApp.")}</div>
+    : !pending.length && <p>{emptyMessage}</p>}
     {!!pending.length&&<div className="table-wrap"><table>
-     <caption className="sr-only">Miembros sin ataques en guerras activas</caption>
-     <thead><tr><th>MIEMBRO</th><th>GUERRA</th><th>RIVAL</th><th>QUEDAN</th><th>RECORDATORIO</th></tr></thead>
+     <caption className="sr-only">{t("Miembros con ataques pendientes")}</caption>
+     <thead><tr><th>{t("MIEMBRO")}</th><th>{t("RIVAL")}</th><th>{t("QUEDAN")}</th><th>{t("RECORDATORIO")}</th></tr></thead>
      <tbody>{pending.map(item=><tr key={item.id ?? item.warId+':'+item.memberTag}>
-      <td>{item.memberName}<small className="member-tag">{item.memberTag}</small></td>
-      <td>{item.kind==='cwl'?`CWL · R${item.round}`:'Normal'}</td>
-      <td>{item.opponentName}</td><td>{timeLeft(item.endTime)}</td>
+      <td>{item.memberName}<small className="member-tag">{item.memberTag}{item.progress && t(" · Ataques {}", item.progress)}</small></td>
+      <td>{item.opponentName}</td><td>{item.remaining}</td>
       <td>
        {item.id==null || !result.settings.enabled ? previewStatus(item)
-        : canOpen ? <button className="whatsapp-button" disabled={busy} onClick={()=>openReminder(item.id)}>{item.lastOpened?'Abrir de nuevo':'Abrir WhatsApp'}</button>
-        : item.lastOpened ? 'Enlace preparado' : 'Pendiente de abrir'}
-       {!!item.lastOpened&&<small className="member-tag">Envío sin confirmar</small>}
+        : canOpen ? <button className="whatsapp-button" disabled={busy} onClick={()=>openReminder(item.id)}>{item.lastOpened?t('Abrir de nuevo'):t('Abrir WhatsApp')}</button>
+        : item.lastOpened ? t('Enlace preparado') : t('Pendiente de abrir')}
+       {!!item.lastOpened&&<small className="member-tag">{t("Envío sin confirmar")}</small>}
       </td>
      </tr>)}</tbody>
     </table></div>}
-   {canManageContacts&&<details className="reminder-contacts" open={!result.contacts.length}><summary>Teléfonos de los miembros ({result.contacts.length})</summary>
+   {canManageContacts&&<details className="reminder-contacts" open={!result.contacts.length}><summary>{t("Teléfonos de los miembros (")}{result.contacts.length})</summary>
     <form onSubmit={saveContact} className="reminder-contact-form">
-     <label>Miembro<select value={selected} onChange={event=>{const tag=event.target.value;setSelected(tag);setPhone(result.contacts.find(contact=>contact.tag===tag)?.phone??'');}} required><option value="">Seleccionar miembro</option>{result.members.map(member=><option key={member.tag} value={member.tag}>{member.name} · {member.tag}</option>)}</select></label>
-     <label>Teléfono de WhatsApp<input type="tel" autoComplete="tel" value={phone} onChange={event=>setPhone(event.target.value)} placeholder="+54 9 11 1234 5678" maxLength={40} required/></label>
-     <button disabled={busy}>Guardar teléfono</button>
+     <label>{t("Miembro")}<select value={selected} onChange={event=>{const tag=event.target.value;setSelected(tag);setPhone(result.contacts.find(contact=>contact.tag===tag)?.phone??'');}} required><option value="">{t("Seleccionar miembro")}</option>{result.members.map(member=><option key={member.tag} value={member.tag}>{member.name} · {member.tag}</option>)}</select></label>
+     <label>{t("Teléfono de WhatsApp")}<input type="tel" autoComplete="tel" value={phone} onChange={event=>setPhone(event.target.value)} placeholder="+54 9 11 1234 5678" maxLength={40} required/></label>
+     <button disabled={busy}>{t("Guardar teléfono")}</button>
     </form>
-    {!!result.contacts.length&&<div className="table-wrap"><table><thead><tr><th>MIEMBRO</th><th>TELÉFONO</th><th>ACCIONES</th></tr></thead><tbody>{result.contacts.map(contact=>{const member=result.members.find(item=>item.tag===contact.tag);return <tr key={contact.tag}><td>{member?.name??contact.tag}{!member&&<small className="member-tag">Ya no está en el clan</small>}</td><td>+{contact.phone}</td><td><button className="text-button" disabled={busy||!member} onClick={()=>{setSelected(contact.tag);setPhone(contact.phone);}}>Editar</button><button className="text-button" disabled={busy} onClick={()=>run(()=>request('reminders/contacts/'+encodeURIComponent(contact.tag),{},'DELETE'))}>Quitar</button></td></tr>;})}</tbody></table></div>}
+    {!!result.contacts.length&&<div className="table-wrap"><table><thead><tr><th>{t("MIEMBRO")}</th><th>{t("TELÉFONO")}</th><th>{t("ACCIONES")}</th></tr></thead><tbody>{result.contacts.map(contact=>{const member=result.members.find(item=>item.tag===contact.tag);return <tr key={contact.tag}><td>{member?.name??contact.tag}{!member&&<small className="member-tag">{t("Ya no está en el clan")}</small>}</td><td>+{contact.phone}</td><td><button className="text-button" disabled={busy||!member} onClick={()=>{setSelected(contact.tag);setPhone(contact.phone);}}>{t("Editar")}</button><button className="text-button" disabled={busy} onClick={()=>run(()=>request('reminders/contacts/'+encodeURIComponent(contact.tag),{},'DELETE'))}>{t("Quitar")}</button></td></tr>;})}</tbody></table></div>}
    </details>}
   </>}
   </div>

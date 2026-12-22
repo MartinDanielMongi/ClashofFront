@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { t, getLanguage, setLanguage, subscribeLanguage } from './i18n.js';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AuthProvider, useAuth } from './auth.jsx';
 import Account from './Account.jsx';
@@ -6,6 +7,27 @@ import AccountHome from './AccountHome.jsx';
 import ClanDashboard from './ClanDashboard.jsx';
 import Explorer from './Explorer.jsx';
 import './style.css';
+import './language.css';
+
+function LanguagePicker({ language }) {
+  return (
+    <label className="language-picker">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <circle cx="12" cy="12" r="9.5" />
+        <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+        <path d="M2.5 12h19" />
+      </svg>
+      <span aria-hidden="true">{language.toUpperCase()}</span>
+      <select aria-label={t('Idioma')} value={language} onChange={event => setLanguage(event.target.value)}>
+        <option lang="es" value="es">Español</option>
+        <option lang="en" value="en">English</option>
+      </select>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="m3 6 5 5 5-5" />
+      </svg>
+    </label>
+  );
+}
 
 function Brand() {
   return (
@@ -15,16 +37,21 @@ function Brand() {
       </span>
       <span className="brand-name">
         Dark <em>of</em> Clans
-        <span className="brand-game">Para Clash of Clans</span>
+        <span className="brand-game">{t("Para Clash of Clans")}</span>
       </span>
     </a>
   );
 }
 
 function App() {
+  const language = useSyncExternalStore(subscribeLanguage, getLanguage);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t('Dark of Clans · Aldeas y clanes de Clash of Clans');
+  }, [language]);
   const disclaimer = (
     <a className="disclaimer" href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noreferrer">
-      Proyecto independiente <span>No afiliado a Supercell</span>
+      {t("Proyecto independiente")} <span>{t("No afiliado a Supercell")}</span>
     </a>
   );
   const { user, ready, sessionError, retrySession, actionPending } = useAuth();
@@ -39,8 +66,8 @@ function App() {
     <button
       type="button"
       className="settings-trigger"
-      aria-label="Ajustes de cuenta"
-      title="Ajustes de cuenta"
+      aria-label={t("Ajustes de cuenta")}
+      title={t("Ajustes de cuenta")}
       aria-haspopup="dialog"
       onClick={openSettings}
     >
@@ -48,7 +75,7 @@ function App() {
         <path d="M10 2h4l.6 2.6 1.6.9 2.6-.8 2 3.5-2 1.9v3.8l2 1.9-2 3.5-2.6-.8-1.6.9L14 22h-4l-.6-2.6-1.6-.9-2.6.8-2-3.5 2-1.9v-3.8l-2-1.9 2-3.5 2.6.8 1.6-.9Z" />
         <circle cx="12" cy="12" r="3.4" />
       </svg>
-      <span>Ajustes</span>
+      <span>{t("Ajustes")}</span>
     </button>
   );
   const identity = user ? `${user.id}:${user.emailVerified}:${user.playerTag ?? ''}` : 'guest';
@@ -66,17 +93,17 @@ function App() {
   const items = [
     ...(user
       ? [
-          ['account', 'Mi aldea'],
-          ['clan', '⚑ Mi clan'],
+          ['account', t('Mi aldea')],
+          ['clan', t('⚑ Mi clan')],
         ]
       : []),
-    ['explore', '◈ Explorador'],
+    ['explore', t('◈ Explorador')],
   ];
   function navigation(className) {
     return (
       <nav
         className={className}
-        aria-label={className === 'side-nav' ? 'Navegación principal' : 'Navegación móvil'}
+        aria-label={className === 'side-nav' ? t('Navegación principal') : t('Navegación móvil')}
       >
         {items.map(([value, label]) => (
           <button
@@ -97,6 +124,7 @@ function App() {
         <Brand />
         {navigation('side-nav')}
         <footer>
+          <LanguagePicker language={language} />
           {settingsButton}
           {disclaimer}
         </footer>
@@ -104,6 +132,7 @@ function App() {
       <main>
         <header className={user ? 'signed-in' : undefined}>
           <Brand />
+          <LanguagePicker language={language} />
           {user ? (
             settingsButton
           ) : (
@@ -113,7 +142,7 @@ function App() {
               disabled={!ready}
               onClick={() => setDialog('login')}
             >
-              Iniciar sesión
+              {t("Iniciar sesión")}
             </button>
           )}
         </header>
@@ -121,9 +150,9 @@ function App() {
         {sessionError && (
           <section className="panel session-error">
             <p role="alert" className="error">
-              {sessionError}
+              {t(sessionError)}
             </p>
-            <button onClick={retrySession}>Reintentar sesión</button>
+            <button onClick={retrySession}>{t("Reintentar sesión")}</button>
           </section>
         )}
         <div>
@@ -131,10 +160,10 @@ function App() {
             <div className="setup-notice" ref={setupNotice} tabIndex={-1}>
               <span role="alert">
                 {user.emailVerified
-                  ? 'Para entrar a Mi clan, vinculá tu aldea con el tag del jugador y el token del juego.'
-                  : 'Para entrar a Mi clan, primero verificá tu correo y después vinculá tu aldea.'}
+                  ? t('Para entrar a Mi clan, vinculá tu aldea con el tag del jugador y el token del juego.')
+                  : t('Para entrar a Mi clan, primero verificá tu correo y después vinculá tu aldea.')}
               </span>
-              <button type="button" aria-label="Cerrar aviso" onClick={() => setView('account')}>
+              <button type="button" aria-label={t("Cerrar aviso")} onClick={() => setView('account')}>
                 ×
               </button>
             </div>

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 const round = (value) => Math.round(value * 10) / 10;
 
 function averages(players) {
@@ -16,7 +17,7 @@ function selectTeam(team, size, tags) {
   const selected = new Set(tags ?? automatic.map((p) => p.tag));
   const players = ranked.filter((p) => selected.has(p.tag));
   if (players.length !== size || selected.size !== size || (tags && tags.length !== size))
-    throw new Error('Alineación inválida.');
+    throw new Error(t('Alineación inválida.'));
   const reserves = ranked.filter((p) => !selected.has(p.tag));
   const average = averages(players);
   const changes = automatic.filter((p) => !selected.has(p.tag)).length;
@@ -25,12 +26,12 @@ function selectTeam(team, size, tags) {
 
 export function swap(team, outgoing, incoming) {
   if (!team.players.some((p) => p.tag === outgoing) || !team.reserves.some((p) => p.tag === incoming))
-    throw new Error('Elegí un titular y un suplente del mismo clan.');
+    throw new Error(t('Elegí un titular y un suplente del mismo clan.'));
   return team.players.map((p) => (p.tag === outgoing ? incoming : p.tag));
 }
 
 export function simulate(data, size, selections = {}) {
-  if (!data.sizes.includes(size)) throw new Error('Tamaño de guerra no disponible.');
+  if (!data.sizes.includes(size)) throw new Error(t('Tamaño de guerra no disponible.'));
   const home = selectTeam(data.home, size, selections.home);
   const away = selectTeam(data.away, size, selections.away);
   const margin = round(Math.abs(home.average.score - away.average.score));

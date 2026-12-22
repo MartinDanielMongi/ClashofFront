@@ -1,14 +1,15 @@
+import { t, locale } from './i18n.js';
 import './prizes.css';
 import { HelpHeading } from './Help.jsx';
 import StarSheet, { WarPicker } from './StarSheet.jsx';
 import { starSheet } from './starSheet.js';
 import React, { useState } from 'react';
 
-const date = (n) => new Date(n).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
-const time = (n) => new Date(n).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short', hour12: false });
-const number = (n) => n.toLocaleString('es-AR');
+const date = (n) => new Date(n).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+const time = (n) => new Date(n).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short', hour12: false });
+const number = (n) => n.toLocaleString(locale);
 const methods = { stars: 'Estrellas de guerra', donations: 'Donaciones', reputation: 'Reputación' };
-const unit = (method) => (method === 'donations' ? 'donaciones' : method === 'reputation' ? 'pts' : '★');
+const unit = (method) => (method === 'donations' ? t('donaciones') : method === 'reputation' ? 'pts' : '★');
 
 function Period({ period }) {
   if (!period) return null;
@@ -16,13 +17,13 @@ function Period({ period }) {
     return (
       <details className="draw-period">
         <summary>
-          {period.complete} de {period.count} guerras con detalle de ataques
+          {period.complete} {t("de")} {period.count} {t("guerras con detalle de ataques")}
         </summary>
         <ul>
           {period.wars.map((w) => (
             <li key={w.id}>
-              {date(w.end)} · {w.kind === 'cwl' ? 'CWL' : 'Normal'} · {w.opponent || 'Rival sin nombre'}
-              {w.coverage !== 'final' && ' · Sin detalle completo'}
+              {date(w.end)} · {w.kind === 'cwl' ? 'CWL' : t('Normal')} · {w.opponent || t('Rival sin nombre')}
+              {w.coverage !== 'final' && t(' · Sin detalle completo')}
             </li>
           ))}
         </ul>
@@ -30,11 +31,11 @@ function Period({ period }) {
     );
   return (
     <p>
-      Temporada cerrada del {date(period.start)} al {date(period.end)}.
+      {t("Temporada cerrada del")} {date(period.start)} {t("al")} {date(period.end)}.
       {period.observedAt &&
-        ' Última lectura del clan el ' +
+        t(' Última lectura del clan el ') +
           time(period.observedAt) +
-          '. Las donaciones posteriores a esa lectura pueden faltar.'}
+          t('. Las donaciones posteriores a esa lectura pueden faltar.')}
     </p>
   );
 }
@@ -56,40 +57,40 @@ function Award({ draw: d, canManage, busy, save }) {
   const method = d.rules?.method ?? 'reputation';
   const title =
     method === 'reputation'
-      ? 'Reputación mínima de ' + number(d.minimum) + ' pts'
+      ? t('Reputación mínima de ') + number(d.minimum) + ' pts'
       : (method === 'donations'
-          ? 'Donaciones'
-          : 'Estrellas de guerra · ' + d.rules.period.count + ' seleccionadas') +
-        (d.rules.manual ? ' · Selección manual' : ' · Top ' + d.rules.top);
+          ? t('Donaciones')
+          : t('Estrellas de guerra · ') + d.rules.period.count + t(' seleccionadas')) +
+        (d.rules.manual ? t(' · Selección manual') : ' · Top ' + d.rules.top);
   return (
     <article className="prize">
       <small>
         {date(d.created)} · {d.title}
       </small>
       <h3>
-        Ganó <b className="gold">{winner.name}</b> · {d.winner}
+        {t("Ganó")} <b className="gold">{winner.name}</b> · {d.winner}
       </h3>
       <p>
         {title} · {number(winner.points)} {unit(method)}
       </p>
       <div className="tool-row">
         <span className={'coverage ' + (d.delivered ? 'final' : 'partial')}>
-          {d.delivered ? 'Entregado el ' + date(d.delivered) : 'Pendiente de entrega'}
+          {d.delivered ? t('Entregado el ') + date(d.delivered) : t('Pendiente de entrega')}
         </span>
         {canManage && !d.delivered && (
           <button
             disabled={busy}
             onClick={() =>
-              confirm('¿Ya entregaste el pase a ' + winner.name + '?') &&
+              confirm(t('¿Ya entregaste el pase a ') + winner.name + '?') &&
               save('/draws/' + d.id, {}, 'Entrega registrada.', 'PUT')
             }
           >
-            Marcar como entregado
+            {t("Marcar como entregado")}
           </button>
         )}
       </div>
       <details>
-        <summary>Ver participantes ({d.participants.length})</summary>
+        <summary>{t("Ver participantes (")}{d.participants.length})</summary>
         <Period period={d.rules?.period} />
         <Participants entries={d.participants} method={method} />
       </details>
@@ -111,21 +112,21 @@ function Feeders({ feeders, canManage, busy, save }) {
   if (!canManage && !feeders.length) return null;
   return (
     <details className="draw-period">
-      <summary>Clanes cantera · {feeders.length}</summary>
+      <summary>{t("Clanes cantera ·")} {feeders.length}</summary>
       {feeders.map((f) => (
         <p key={f.tag}>
-          {f.name || 'No disponible'} · {f.tag}
+          {f.name || t('No disponible')} · {f.tag}
         </p>
       ))}
       {canManage && (
         <>
-          <p>Separá los tags con comas. Si guardás el campo vacío, quitás todas las canteras.</p>
+          <p>{t("Separá los tags con comas. Si guardás el campo vacío, quitás todas las canteras.")}</p>
           <form onSubmit={configure} key={current}>
             <label className="wide">
-              Tags de las canteras
+              {t("Tags de las canteras")}
               <input name="tags" defaultValue={current} placeholder="#TAG, #TAG" autoComplete="off" />
             </label>
-            <button disabled={busy}>Guardar canteras</button>
+            <button disabled={busy}>{t("Guardar canteras")}</button>
           </form>
         </>
       )}
@@ -184,14 +185,14 @@ export default function Prizes({
     if (!canDraw || !canRun || !label.trim()) return;
     if (
       !confirm(
-        '¿Sortear «' +
+        t('¿Sortear «') +
           label.trim() +
-          '» por ' +
-          methods[mode].toLowerCase() +
-          ' con ' +
+          t('» por ') +
+          t(methods[mode]).toLowerCase() +
+          t(' con ') +
           pool.length +
-          (pool.length === 1 ? ' participante' : ' participantes') +
-          '? El resultado quedará registrado.',
+          (pool.length === 1 ? t(' participante') : t(' participantes')) +
+          t('? El resultado quedará registrado.'),
       )
     )
       return;
@@ -215,22 +216,22 @@ export default function Prizes({
   }
   return (
     <>
-      <div className="eyebrow">RECOMPENSAS DEL CLAN</div>
+      <div className="eyebrow">{t("RECOMPENSAS DEL CLAN")}</div>
       <div className="tool-row prize-heading">
-        <HelpHeading title="Sorteo de pases de oro">
-          <p>Todos los miembros pueden probar los criterios. El líder y los colíderes pueden elegir participantes y sortear. Cada participante tiene una oportunidad.</p>
+        <HelpHeading title={t("Sorteo de pases de oro")}>
+          <p>{t("Todos los miembros pueden probar los criterios. El líder y los colíderes pueden elegir participantes y sortear. Cada participante tiene una oportunidad.")}</p>
           <ul>
-            <li><strong>Estrellas.</strong> Elegí las guerras y los primeros puestos o marcá jugadores en la planilla.</li>
-            <li><strong>Donaciones.</strong> Solo clasifican quienes donaron en la última temporada cerrada. Un guion indica que falta el registro.</li>
-            <li><strong>Reputación.</strong> Participan quienes alcanzan el mínimo de puntos.</li>
+            <li><strong>{t("Estrellas.")}</strong> {t("Elegí las guerras y los primeros puestos o marcá jugadores en la planilla.")}</li>
+            <li><strong>{t("Donaciones.")}</strong> {t("Solo clasifican quienes donaron en la última temporada cerrada. Un guion indica que falta el registro.")}</li>
+            <li><strong>{t("Reputación.")}</strong> {t("Participan quienes alcanzan el mínimo de puntos.")}</li>
           </ul>
-          <p>La selección por puestos incluye los empates en el último puesto. La web guarda el resultado y los participantes. El pase se entrega en el juego y el líder marca la entrega en la web.</p>
+          <p>{t("La selección por puestos incluye los empates en el último puesto. La web guarda el resultado y los participantes. El pase se entrega en el juego y el líder marca la entrega en la web.")}</p>
         </HelpHeading>
         <button className="subtle" disabled={busy} onClick={reload}>
-          Actualizar lista
+          {t("Actualizar lista")}
         </button>
       </div>
-      <div className="prize-methods" role="group" aria-label="Criterio del sorteo">
+      <div className="prize-methods" role="group" aria-label={t("Criterio del sorteo")}>
         {Object.entries(methods).map(([id, name]) => (
           <button
             key={id}
@@ -240,7 +241,7 @@ export default function Prizes({
               setMode(id);
             }}
           >
-            {name}
+            {t(name)}
           </button>
         ))}
       </div>
@@ -248,7 +249,7 @@ export default function Prizes({
         {mode === 'stars' && (
           <>
             <label>
-              Tipo de guerra
+              {t("Tipo de guerra")}
               <select
                 value={kind}
                 onChange={(e) => {
@@ -257,18 +258,18 @@ export default function Prizes({
                   setChosen(null);
                 }}
               >
-                <option value="all">Normales y CWL</option>
-                <option value="normal">Normales</option>
+                <option value="all">{t("Normales y CWL")}</option>
+                <option value="normal">{t("Normales")}</option>
                 <option value="cwl">CWL</option>
               </select>
             </label>
             <label>
-              Últimas guerras
+              {t("Últimas guerras")}
               <input
                 type="number"
                 min="1"
                 step="1"
-                placeholder="Personalizado"
+                placeholder={t("Personalizado")}
                 value={chosen === null ? count : ''}
                 onChange={(e) => {
                   setChosen(null);
@@ -281,12 +282,12 @@ export default function Prizes({
         )}
         {reputation ? (
           <label>
-            Reputación mínima
+            {t("Reputación mínima")}
             <input type="number" min="0" step="1" value={minimum} onChange={(e) => setMinimum(e.target.value)} />
           </label>
         ) : (
           <label>
-            Primeros puestos
+            {t("Primeros puestos")}
             <input
               type="number"
               min="1"
@@ -302,18 +303,18 @@ export default function Prizes({
         )}
         <div className="draw-count">
           <strong>{ready && valid ? pool.length : '—'}</strong>{' '}
-          {pool.length === 1 ? 'participante' : 'participantes'}
+          {pool.length === 1 ? t('participante') : t('participantes')}
         </div>
       </div>
       {!valid && (
-        <p role="alert">{reputation ? 'Ingresá un mínimo entero desde 0.' : 'Elegí entre 1 y 50 puestos.'}</p>
+        <p role="alert">{reputation ? t('Ingresá un mínimo entero desde 0.') : t('Elegí entre 1 y 50 puestos.')}</p>
       )}
       {mode === 'stars' ? (
         <>
           <Feeders feeders={feeders} canManage={canManage} busy={busy} save={save} />
           {feeders.some((f) => f.unavailable) && (
             <p className="draw-warning">
-              No se pudo consultar alguna cantera. Los jugadores sin confirmar figuran fuera del clan principal.
+              {t("No se pudo consultar alguna cantera. Los jugadores sin confirmar figuran fuera del clan principal.")}
             </p>
           )}
           <WarPicker
@@ -335,13 +336,13 @@ export default function Prizes({
             onSelect={setPicks}
           />
           {chosen === null && +count > candidates.length && (
-            <p>Hay {candidates.length} guerras guardadas con este filtro. El recuento usa solo esas guerras.</p>
+            <p>{t("Hay")} {candidates.length} {t("guerras guardadas con este filtro. El recuento usa solo esas guerras.")}</p>
           )}
           {ready && !pool.length && valid && (
             <p>
               {manual
-                ? 'Elegí al menos un jugador para sortear.'
-                : 'Nadie sumó estrellas en las guerras seleccionadas.'}
+                ? t('Elegí al menos un jugador para sortear.')
+                : t('Nadie sumó estrellas en las guerras seleccionadas.')}
             </p>
           )}
         </>
@@ -352,17 +353,16 @@ export default function Prizes({
               <Period period={board.period} />
               {!ready && (
                 <p className="draw-warning" role="status">
-                  No hay un registro de la temporada anterior. El próximo sorteo por donaciones se habilitará
-                  cuando haya una temporada cerrada con datos.
+                  {t("No hay un registro de la temporada anterior. El próximo sorteo por donaciones se habilitará cuando haya una temporada cerrada con datos.")}
                 </p>
               )}
             </>
           )}
           <div className="tool-row">
-            <h3>Clasificación · {allEntries.length} miembros</h3>
+            <h3>{t("Clasificación ·")} {allEntries.length === 1 ? t('1 miembro') : allEntries.length + t(' miembros')}</h3>
           </div>
-          {ready && !pool.length && valid && <p>Ningún miembro actual cumple los requisitos.</p>}
-          <div className="prize-list" aria-label="Clasificación de miembros" role="list">
+          {ready && !pool.length && valid && <p>{t("Ningún miembro actual cumple los requisitos.")}</p>}
+          <div className="prize-list" aria-label={t("Clasificación de miembros")} role="list">
             {allEntries.map((m) => (
               <div role="listitem" className={pool.includes(m) ? 'in-draw' : ''} key={m.tag}>
                 <span>
@@ -373,7 +373,7 @@ export default function Prizes({
                   <small>{m.tag}</small>
                 </div>
                 <strong>{m.points === null ? '—' : number(m.points) + ' ' + unit(method)}</strong>
-                <span>{pool.includes(m) ? 'Clasifica' : '—'}</span>
+                <span>{pool.includes(m) ? t('Clasifica') : '—'}</span>
               </div>
             ))}
           </div>
@@ -384,30 +384,30 @@ export default function Prizes({
           {mode === 'stars' && pool.length > 0 && (
             <details>
               <summary>
-                Revisar participantes ({pool.length}) ·{' '}
-                {manual ? 'Selección manual' : 'Primeros puestos y empates'}
+                {t("Revisar participantes (")}{pool.length}) ·{' '}
+                {manual ? t('Selección manual') : t('Primeros puestos y empates')}
               </summary>
               <Participants entries={pool} method={method} />
             </details>
           )}
           <label className="wide">
-            Nombre del sorteo
+            {t("Nombre del sorteo")}
             <input
               required
               maxLength={70}
-              placeholder="Pase de oro · Abril"
+              placeholder={t("Pase de oro · Abril")}
               value={label}
               onChange={(e) => setLabel(e.target.value)}
             />
           </label>
-          <button disabled={!canDraw || !label.trim()}>Sortear pase de oro</button>
-          <p className="full">Entregá el pase en el juego.</p>
+          <button disabled={!canDraw || !label.trim()}>{t("Sortear pase de oro")}</button>
+          <p className="full">{t("Entregá el pase en el juego.")}</p>
         </form>
       ) : (
-        <p>Solo el líder y los colíderes pueden sortear.</p>
+        <p>{t("Solo el líder y los colíderes pueden sortear.")}</p>
       )}
-      <h3 className="draw-history">Historial de premios</h3>
-      {!draws.length && <p className="tool-empty">Todavía no se sortearon pases.</p>}
+      <h3 className="draw-history">{t("Historial de premios")}</h3>
+      {!draws.length && <p className="tool-empty">{t("Todavía no se sortearon pases.")}</p>}
       {draws.map((d) => (
         <Award key={d.id} draw={d} canManage={canManage} busy={busy} save={save} />
       ))}

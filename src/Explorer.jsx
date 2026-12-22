@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import ClanComparison from './ClanComparison.jsx';
 import React, { useEffect, useState } from 'react';
 import ClanOverview from './ClanOverview.jsx';
@@ -43,7 +44,7 @@ export default function Explorer() {
   const player = result?.data;
   return (
     <>
-      <h1 className="explorer-title">Buscar clan o jugador</h1>
+      <h1 className="explorer-title">{t("Buscar clan o jugador")}</h1>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -51,31 +52,31 @@ export default function Explorer() {
         }}
       >
         <select
-          aria-label="Tipo de búsqueda"
+          aria-label={t("Tipo de búsqueda")}
           value={kind}
           onChange={(event) => {
             setKind(event.target.value);
             clearSearch();
           }}
         >
-          <option value="clans">Buscar clan</option>
-          <option value="players">Buscar jugador</option>
+          <option value="clans">{t("Buscar clan")}</option>
+          <option value="players">{t("Buscar jugador")}</option>
         </select>
         <input
-          aria-label="Tag del clan o jugador"
+          aria-label={t("Tag del clan o jugador")}
           value={tag}
           onChange={(event) => {
             setTag(event.target.value);
             if (!event.target.value.trim()) clearSearch();
           }}
-          placeholder="#Tag del juego"
+          placeholder={t("#Tag del juego")}
           required
         />
-        <button disabled={busy || !tag.trim()}>{busy ? 'Consultando…' : 'Explorar →'}</button>
+        <button disabled={busy || !tag.trim()}>{busy ? t('Consultando…') : t('Explorar →')}</button>
       </form>
       {error && (
         <p role="alert" className="error">
-          {error}
+          {t(error)}
         </p>
       )}
       {result &&
@@ -88,20 +89,20 @@ export default function Explorer() {
           <>
             <div className="section-title">
               <div>
-                <small>{result.mode === 'demo' ? 'DATOS DE EJEMPLO' : 'DATOS DEL JUEGO'}</small>
+                <small>{result.mode === 'demo' ? t('DATOS DE EJEMPLO') : t('DATOS DEL JUEGO')}</small>
                 <h2>
                   {player.name} <span>{player.tag}</span>
                 </h2>
               </div>
-              <label>NIVEL {player.townHallLevel}</label>
+              <label>{t("NIVEL")} {player.townHallLevel}</label>
             </div>
-            <p className="description">Perfil de jugador · {player.clan?.name ?? 'Sin clan'}</p>
+            <p className="description">{t("Perfil de jugador ·")} {player.clan?.name ?? t('Sin clan')}</p>
             <div className="stats">
               {[
-                ['♜', 'Ayuntamiento', player.townHallLevel],
-                ['◆', 'Trofeos', player.trophies],
-                ['★', 'Estrellas de guerra', player.warStars],
-                ['↗', 'Donaciones', player.donations],
+                ['♜', t('Ayuntamiento'), player.townHallLevel],
+                ['◆', t('Trofeos'), player.trophies],
+                ['★', t('Estrellas de guerra'), player.warStars],
+                ['↗', t('Donaciones'), player.donations],
               ].map(([icon, title, value]) => (
                 <article key={title}>
                   <i>{icon}</i>

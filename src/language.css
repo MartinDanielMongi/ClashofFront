@@ -1,0 +1,53 @@
+.language-picker {
+  display: flex;
+  padding: 0;
+  align-items: center;
+  position: relative;
+  color: #efc479;
+  border-radius: 8px;
+  background: #191f2a;
+  border: 1px solid #343e50;
+}
+.language-picker:hover { border-color: #80704c; }
+.language-picker:focus-within { outline: 2px solid #efc479; outline-offset: 2px; }
+.language-picker svg { position: absolute; pointer-events: none; }
+.language-picker svg:first-child { left: 13px; }
+.language-picker svg:last-child { right: 12px; }
+.language-picker span, header .language-picker { display: none; }
+.language-picker select {
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0 30px 0 41px;
+  color: #e2e7ef;
+  font: 500 14px Outfit, sans-serif;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+}
+.language-picker option { background: #191f2a; color: #e2e7ef; }
+aside .language-picker { margin: 0 -10px 12px; }
+@media (max-width: 650px) {
+  header .language-picker {
+    display: flex;
+    justify-content: center;
+    flex: 0 0 58px;
+    height: 40px;
+    margin: 0 8px;
+  }
+  header .language-picker span { display: block; padding-left: 19px; font-size: 12px; font-weight: 600; }
+  header .language-picker svg:first-child { left: 7px; width: 16px; }
+  header .language-picker svg:last-child { display: none; }
+  header .language-picker select { position: absolute; inset: 0; height: 100%; padding: 0; opacity: 0; }
+}
+@media (max-width: 380px) {
+  header .brand-name { font-size: 15px; }
+  header .brand { gap: 6px; }
+  header .language-picker { margin: 0 5px; flex-basis: 52px; }
+  header .login-trigger { padding-inline: 8px; }
+}
+@media (max-width: 345px) {
+  header:not(.signed-in) .brand-logo { display: none; }
+}

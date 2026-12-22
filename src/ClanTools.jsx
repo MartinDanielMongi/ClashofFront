@@ -1,3 +1,4 @@
+import { t, locale } from './i18n.js';
 import Prizes from './Prizes.jsx';
 import { HelpHeading } from './Help.jsx';
 import React, { useState, useEffect } from 'react';
@@ -7,8 +8,8 @@ import './tools.css';
 
 const modes = ['Guerra', 'CWL', 'Trofeos', 'Recursos', 'Otra'];
 const halls = Array.from({ length: 20 }, (_, i) => 20 - i);
-const date = (n) => new Date(n).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
-const number = (n) => n.toLocaleString('es-AR');
+const date = (n) => new Date(n).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+const number = (n) => n.toLocaleString(locale);
 export const sections = [
   ['overview', 'Resumen', 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
   ['formation', 'Formación', 'M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6'],
@@ -18,13 +19,13 @@ export const sections = [
 ];
 export function ToolNav({ tab, change, canPlan }) {
   return (
-    <nav className="tool-nav" aria-label="Herramientas del clan">
+    <nav className="tool-nav" aria-label={t("Herramientas del clan")}>
       {sections.filter(([id]) => id !== 'formation' || canPlan).map(([id, label, d]) => (
         <button key={id} aria-pressed={tab === id} onClick={() => change(id)}>
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d={d} />
           </svg>
-          {label}
+          {t(label)}
         </button>
       ))}
     </nav>
@@ -79,15 +80,15 @@ export default function ClanTools({ tab, clan, isLeader, overview = false }) {
     <section className="tools panel">
       {error && (
         <div role="alert" className="error">
-          {error} {!data && <button onClick={() => reload((x) => x + 1)}>Reintentar</button>}
+          {t(error)} {!data && <button onClick={() => reload((x) => x + 1)}>{t("Reintentar")}</button>}
         </div>
       )}
       {notice && (
         <div role="status" className="success">
-          {notice}
+          {t(notice)}
         </div>
       )}
-      {!data && !error && <p role="status">Cargando…</p>}
+      {!data && !error && <p role="status">{t("Cargando…")}</p>}
       {data && tab === 'rep' && <Reputation members={data.ranking} />}
       {data && tab === 'bases' && <Bases {...props} />}
       {data && tab === 'prizes' && <Prizes {...props} reload={() => reload((x) => x + 1)} />}
@@ -99,15 +100,15 @@ function Reputation({ members }) {
   const [query, search] = useState('');
   return (
     <>
-      <div className="eyebrow">CLASIFICACIÓN DEL CLAN</div>
-      <HelpHeading title="Reputación">
+      <div className="eyebrow">{t("CLASIFICACIÓN DEL CLAN")}</div>
+      <HelpHeading title={t("Reputación")}>
         <ul>
-          <li><strong>1 punto</strong> por día seguido en el clan.</li>
-          <li><strong>1 punto</strong> cada 100 donaciones.</li>
-          <li><strong>2 puntos</strong> por ataque y <strong>3 extra</strong> por triple en guerras normales y CWL con registro final completo.</li>
+          <li><strong>{t("1 punto")}</strong> {t("por día seguido en el clan.")}</li>
+          <li><strong>{t("1 punto")}</strong> {t("cada 100 donaciones.")}</li>
+          <li><strong>{t("2 puntos")}</strong> {t("por ataque y")} <strong>{t("3 extra")}</strong> {t("por triple en guerras normales y CWL con registro final completo.")}</li>
         </ul>
-        <p>Los días cuentan desde la primera vez que detectamos al jugador y vuelven a cero si sale del clan.</p>
-        <p>Sumamos las donaciones iniciales y los aumentos posteriores, incluso si el contador se reinicia. Revisamos los datos cada hora y al actualizar el panel.</p>
+        <p>{t("Los días cuentan desde la primera vez que detectamos al jugador y vuelven a cero si sale del clan.")}</p>
+        <p>{t("Sumamos las donaciones iniciales y los aumentos posteriores, incluso si el contador se reinicia. Revisamos los datos cada hora y al actualizar el panel.")}</p>
       </HelpHeading>
       <div className="tool-grid podium">
         {members.slice(0, 3).map((m, i) => (
@@ -124,11 +125,11 @@ function Reputation({ members }) {
         ))}
       </div>
       <div className="tool-row">
-        <h3>{members.length} miembros</h3>
+        <h3>{members.length === 1 ? t('1 miembro') : members.length + t(' miembros')}</h3>
         <input
           type="search"
-          aria-label="Buscar miembro"
-          placeholder="Nombre o tag"
+          aria-label={t("Buscar miembro")}
+          placeholder={t("Nombre o tag")}
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -137,7 +138,7 @@ function Reputation({ members }) {
         <table>
           <thead>
             <tr>
-              {['Puesto', 'Jugador', 'Días', 'Donaciones', 'Ataques', 'Triples', 'Puntos'].map((x) => (
+              {[t('Puesto'), t('Jugador'), t('Días'), t('Donaciones'), t('Ataques'), t('Triples'), t('Puntos')].map((x) => (
                 <th key={x}>{x}</th>
               ))}
             </tr>
@@ -152,7 +153,7 @@ function Reputation({ members }) {
                       {m.name}
                       <small className="member-tag">{m.tag}</small>
                     </td>
-                    <td title={'Desde ' + date(m.joined)}>{m.days}</td>
+                    <td title={t('Desde ') + date(m.joined)}>{m.days}</td>
                     <td>{number(m.donated)}</td>
                     <td>{m.attacks}</td>
                     <td>{m.triples}</td>
@@ -185,23 +186,23 @@ function Bases({ data, busy, save, canManage }) {
   }
   return (
     <>
-      <div className="eyebrow">BIBLIOTECA DEL CLAN</div>
-      <HelpHeading title="Bases por ayuntamiento">
-        <p>Filtrá los diseños por nivel de ayuntamiento y uso. Abrí el enlace del diseño que quieras probar en el juego.</p>
-        <p>El líder y los colíderes pueden agregar bases. En el editor de aldeas, compartí el diseño y copiá el enlace para pegarlo acá.</p>
+      <div className="eyebrow">{t("BIBLIOTECA DEL CLAN")}</div>
+      <HelpHeading title={t("Bases por ayuntamiento")}>
+        <p>{t("Filtrá los diseños por nivel de ayuntamiento y uso. Abrí el enlace del diseño que quieras probar en el juego.")}</p>
+        <p>{t("El líder y los colíderes pueden agregar bases. En el editor de aldeas, compartí el diseño y copiá el enlace para pegarlo acá.")}</p>
       </HelpHeading>
       {canAddBase && (
         <>
           <form onSubmit={add}>
             <label>
-              Nombre
-              <input required name="title" maxLength={70} placeholder="Ej. Anti 3 estrellas" />
+              {t("Nombre")}
+              <input required name="title" maxLength={70} placeholder={t("Ej. Anti 3 estrellas")} />
             </label>
             <label>
-              Ayuntamiento
+              {t("Ayuntamiento")}
               <select name="th" required defaultValue={th || ''}>
                 <option disabled value="">
-                  Elegir nivel
+                  {t("Elegir nivel")}
                 </option>
                 {halls.map((n) => (
                   <option key={n} value={n}>
@@ -211,15 +212,15 @@ function Bases({ data, busy, save, canManage }) {
               </select>
             </label>
             <label>
-              Uso
+              {t("Uso")}
               <select name="kind">
                 {modes.map((m) => (
-                  <option key={m}>{m}</option>
+                  <option key={m} value={m}>{t(m)}</option>
                 ))}
               </select>
             </label>
             <label className="wide">
-              Enlace del diseño
+              {t("Enlace del diseño")}
               <input
                 required
                 type="url"
@@ -228,58 +229,58 @@ function Bases({ data, busy, save, canManage }) {
                 placeholder="https://link.clashofclans.com/…"
               />
             </label>
-            <button disabled={busy}>Guardar base</button>
+            <button disabled={busy}>{t("Guardar base")}</button>
           </form>
         </>
       )}
       <div className="tool-row">
-        <h3>Diseños · {visible.length}</h3>
-        <select aria-label="Filtrar ayuntamiento" value={th} onChange={(e) => setTh(e.target.value)}>
-          <option value="">Todos los niveles</option>
+        <h3>{t("Diseños ·")} {visible.length}</h3>
+        <select aria-label={t("Filtrar ayuntamiento")} value={th} onChange={(e) => setTh(e.target.value)}>
+          <option value="">{t("Todos los niveles")}</option>
           {[...new Set(bases.map((b) => b.th))].map((n) => (
             <option key={n} value={n}>
               TH {n}
             </option>
           ))}
         </select>
-        <select aria-label="Filtrar uso" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Todos los usos</option>
+        <select aria-label={t("Filtrar uso")} value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="">{t("Todos los usos")}</option>
           {modes.map((m) => (
-            <option key={m}>{m}</option>
+            <option key={m} value={m}>{t(m)}</option>
           ))}
         </select>
       </div>
       {!visible.length && (
         <p className="tool-empty">
           {bases.length
-            ? 'No hay bases con esos filtros.'
+            ? t('No hay bases con esos filtros.')
             : canAddBase
-              ? 'Guardá el primer diseño para acceder desde acá.'
-              : 'Todavía no hay diseños compartidos.'}
+              ? t('Guardá el primer diseño para acceder desde acá.')
+              : t('Todavía no hay diseños compartidos.')}
         </p>
       )}
       <div className="tool-grid">
         {visible.map((b) => (
           <article key={b.id}>
             <span className="coverage">
-              TH {b.th} · {b.kind}
+              TH {b.th} · {t(b.kind)}
             </span>
             <h3>{b.title}</h3>
             <small>{date(b.created)}</small>
             <div className="tool-row">
               <a href={b.url} rel="noopener noreferrer" target="_blank">
-                Abrir diseño ↗
+                {t("Abrir diseño ↗")}
               </a>
               {canManage && (
                 <button
                   className="subtle"
                   disabled={busy}
                   onClick={() =>
-                    confirm('¿Eliminar la base «' + b.title + '»?') &&
+                    confirm(t('¿Eliminar la base «{}»?', b.title)) &&
                     save('/bases/' + b.id, {}, 'Base eliminada.', 'DELETE')
                   }
                 >
-                  Eliminar
+                  {t("Eliminar")}
                 </button>
               )}
             </div>

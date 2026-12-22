@@ -1,9 +1,10 @@
+import { t } from './i18n.js';
 import React,{createContext,useCallback,useContext,useEffect,useState} from 'react';
 
 export async function request(path,body,method='POST',{signal}={}){
  const response=await fetch('/api/auth/'+path,{method:body===undefined?'GET':method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal});
  const result=await response.json().catch(()=>({}));
- if(!response.ok)throw Object.assign(new Error(result.error||'No se pudo completar la solicitud.'),{status:response.status});
+ if(!response.ok)throw Object.assign(new Error(result.error||t('No se pudo completar la solicitud.')),{status:response.status});
  return result;
 }
 const AuthContext=createContext(null);

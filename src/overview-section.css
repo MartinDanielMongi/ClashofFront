@@ -1,3 +1,28 @@
+.clan-status {
+  margin-bottom: 16px;
+  padding: clamp(14px, 2vw, 20px);
+}
+.clan-status .clan-subtitle {
+  margin: 0;
+  color: #b4bed0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.clan-subtitle b { color: #efc479; white-space: nowrap; }
+.clan-status .stats { gap: 10px; margin-top: 10px; }
+.clan-status .stats article { min-width: 0; padding: 14px; }
+.clan-status .stats small { padding-right: 18px; }
+.clan-status .stats i { right: 12px; }
+.clan-status .stats .help-button {
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+.clan-status .stats strong { font-size: clamp(20px, 2vw, 25px); margin-top: 6px; }
 .overview-with-help {
   position: relative;
   margin: 12px 0;
@@ -69,9 +94,77 @@
 .overview-action {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.war > .overview-action > button[aria-haspopup="dialog"] {
+  color: #efc479;
+  background: #292f3b;
+}
+.war > .overview-action > button[aria-haspopup="dialog"]:hover { background: #353e50; }
+body:has(.reminder-dialog[open]) { overflow: hidden; }
+.reminder-dialog {
+  width: min(920px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #151a24;
+  color: inherit;
+  color-scheme: dark;
+}
+.reminder-dialog::backdrop { background: #04070dc2; backdrop-filter: blur(5px); }
+.reminder-dialog .reminders { margin: 0; padding: clamp(14px, 3vw, 24px); }
+.reminder-dialog .panel-title .help-heading { margin-right: auto; }
+.reminder-dialog .close-reminders {
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: #292f3b;
+  color: #d9dfe8;
+  font: 24px/1 sans-serif;
+}
+@media (max-width: 650px) {
+  .war > .overview-action > button { flex: 1 1 auto; padding-inline: 10px; }
+  .reminder-dialog .panel-title .help-heading { flex: 1; }
+  .reminder-dialog .panel-title .text-button { order: 1; flex-basis: 100%; }
 }
 .overview-body > .bottom {
   margin-top: 0;
+}
+.bottom.clan-members {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  align-items: start;
+  gap: 16px;
+}
+.clan-members .insights {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+}
+.clan-members .insights small { color: #b4bed0; font-size: 12px; }
+.clan-members .insights strong {
+  display: block;
+  margin-top: 4px;
+  font: 600 24px/1.2 Outfit, sans-serif;
+}
+.clan-members .insights .bar { margin: 10px 0 0; }
+@media (max-width: 1120px) {
+  .bottom.clan-members { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .clan-members .insights {
+    position: static;
+    grid-row: 1;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 12px;
+    padding: 14px;
+  }
+  .clan-members .insights strong { font-size: 20px; }
+  .clan-members .insights .bar { display: none; }
 }
 .overview-section .overview-section {
   background: #111722;
