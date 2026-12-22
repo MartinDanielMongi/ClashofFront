@@ -2,32 +2,66 @@ import english from './en.js';
 
 const preference = 'dark-of-clans.language';
 const listeners = new Set();
-export function readLanguage() {
+const supported = value => value === 'en' || value === 'es';
+
+export function browserLanguage(browser) {
+  if (!browser) return 'es';
+  const languages = browser.languages?.length ? browser.languages : [browser.language];
+  for (const tag of languages) {
+    const code = tag?.split(/[-_]/)[0].toLowerCase();
+    if (supported(code)) return code;
+  }
+  return 'en';
+}
+
+function readPreference() {
   try {
-    return localStorage.getItem(preference) === 'en' ? 'en' : 'es';
+    const saved = localStorage.getItem(preference);
+    return supported(saved) ? saved : 'auto';
   } catch {
-    return 'es';
+    return 'auto';
   }
 }
 
-let language = readLanguage();
-export let locale = language === 'en' ? 'en-US' : 'es-AR';
-export const getLanguage = () => language;
+let regionalLanguage;
+function resolveLanguage(mode) {
+  return mode === 'auto' ? regionalLanguage ?? browserLanguage(globalThis.window?.navigator) : mode;
+}
+
+export const readLanguage = () => resolveLanguage(readPreference());
+const initialMode = readPreference();
+let state = { mode: initialMode, language: resolveLanguage(initialMode) };
+export let locale = state.language === 'en' ? 'en-US' : 'es-AR';
+export const getLanguage = () => state.language;
+export const getLanguageState = () => state;
 export function subscribeLanguage(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
+function updateLanguage(mode) {
+  const language = resolveLanguage(mode);
+  if (language === state.language && mode === state.mode) return;
+  state = { mode, language };
+  locale = language === 'en' ? 'en-US' : 'es-AR';
+  for (const listener of listeners) listener();
+}
+
+// La sugerencia solo dura esta visita. Una respuesta tardía no cambia una elección manual.
+export function setRegionalLanguage(hint) {
+  regionalLanguage = supported(hint) ? hint : undefined;
+  if (state.mode === 'auto') updateLanguage('auto');
+}
+
 export function setLanguage(next) {
-  if (next !== 'en' && next !== 'es') return;
-  language = next;
-  locale = next === 'en' ? 'en-US' : 'es-AR';
+  if (!supported(next) && next !== 'auto') return;
   try {
-    localStorage.setItem(preference, next);
+    if (next === 'auto') localStorage.removeItem(preference);
+    else localStorage.setItem(preference, next);
   } catch {
     // The selection still works in this tab when storage is blocked.
   }
-  for (const listener of listeners) listener();
+  updateLanguage(next);
 }
 
 export function formatNumber(value, digits) {
@@ -54,7 +88,7 @@ const patterns = [
 export function t(source, ...values) {
   if (typeof source !== 'string') return source;
   let translated = source;
-  if (language === 'en') {
+  if (state.language === 'en') {
     const key = source.trim();
     if (Object.hasOwn(english, key)) {
       translated = source.replace(key, () => english[key]);

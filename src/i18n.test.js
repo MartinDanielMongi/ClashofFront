@@ -1,9 +1,54 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import english from './en.js';
-import { formatNumber, getLanguage, locale, readLanguage, setLanguage, subscribeLanguage, t } from './i18n.js';
+import { browserLanguage, formatNumber, getLanguage, getLanguageState, locale, readLanguage,
+  setLanguage, setRegionalLanguage, subscribeLanguage, t } from './i18n.js';
 import { schedule } from './schedule.js';
 import { asCsv, starSheet } from './starSheet.js';
+
+test('browser fallback respects the first supported language and regional variants', () => {
+  assert.equal(browserLanguage({ languages: ['pt-BR', 'es-419', 'en'] }), 'es');
+  assert.equal(browserLanguage({ languages: ['EN-gb', 'es-AR'] }), 'en');
+  assert.equal(browserLanguage({ languages: [], language: 'es-MX' }), 'es');
+  assert.equal(browserLanguage({ language: 'fr-FR' }), 'en');
+});
+
+test('automatic mode uses the regional hint without overriding or saving a manual choice', (context) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const saved = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: key => saved.get(key),
+      setItem: (key, value) => saved.set(key, value),
+      removeItem: key => saved.delete(key),
+    },
+  });
+  context.after(() => {
+    setRegionalLanguage(null);
+    setLanguage('auto');
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  });
+  setLanguage('auto');
+  setRegionalLanguage('en');
+  assert.deepEqual(getLanguageState(), { mode: 'auto', language: 'en' });
+  assert.equal(saved.size, 0);
+  setLanguage('en');
+  setRegionalLanguage('es');
+  assert.deepEqual(getLanguageState(), { mode: 'en', language: 'en' });
+  assert.equal(readLanguage(), 'en');
+  setLanguage('auto');
+  assert.deepEqual(getLanguageState(), { mode: 'auto', language: 'es' });
+  assert.equal(saved.size, 0);
+  setLanguage('es');
+  setRegionalLanguage('en');
+  assert.equal(readLanguage(), 'es');
+  setLanguage('auto');
+  assert.equal(getLanguage(), 'en');
+  setRegionalLanguage('invalid');
+  assert.equal(getLanguage(), 'es');
+});
 
 test('language changes persist, notify the UI and fall back to Spanish', (context) => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');

@@ -4,6 +4,22 @@
   "installCommand": "node scripts/vercel-npm.js install",
   "buildCommand": "node scripts/vercel-npm.js build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/api/auth/me",
+      "has": [
+        { "type": "header", "key": "x-vercel-ip-country", "value": "(AR|BO|CL|CO|CR|CU|DO|EC|ES|GQ|GT|HN|MX|NI|PA|PE|PR|PY|SV|UY|VE)" }
+      ],
+      "headers": [{ "key": "X-Region-Language", "value": "es" }]
+    },
+    {
+      "source": "/api/auth/me",
+      "has": [
+        { "type": "header", "key": "x-vercel-ip-country", "value": "(AG|AU|BB|BS|BZ|CA|DM|GB|GD|GY|IE|JM|KN|LC|MT|NZ|TT|US|VC)" }
+      ],
+      "headers": [{ "key": "X-Region-Language", "value": "en" }]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
