@@ -93,6 +93,37 @@
     sans-serif;
   margin: 4px 0 0;
 }
+.account-home .village-activity { background: #111620f5; padding: 20px 22px; margin: 0; }
+.village-activity h3 { font: 600 19px Outfit,sans-serif; }
+.village-activity dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 10px;
+  margin: 18px 0 0;
+}
+.village-activity dl > div { padding-left: 30px; position: relative; }
+.village-activity svg { position: absolute; left: 0; top: 2px; color: #e6b75f; }
+.village-activity dl > div:nth-child(n+3) svg { color: #90c8ff; }
+.village-activity dt { font-size: 12px; color: #bcc7d9; }
+.village-activity dd { margin: 3px 0 0; font: 600 19px Outfit,sans-serif; }
+.village-activity details { margin-top: 14px; border-top: 1px solid #2b3443; }
+.village-activity summary { color: #edc57f; cursor: pointer; padding-top: 12px; font-size: 13px; }
+.hero-level {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 70px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  font-size: 12px;
+}
+.hero-level progress { accent-color: #e6b75f; width: 100%; height: 10px; }
+.hero-level strong { grid-column: 3; text-align: right; }
+@container (max-width:590px) {
+  .player-stats { display:grid; grid-template-columns: repeat(2,1fr); }
+  .account-home .village-activity { padding: 16px; }
+  .village-activity dl { grid-template-columns: repeat(2,1fr); }
+  .village-activity dl > div { padding-left: 24px; }
+}
 .settings-modal .account {
   overflow-wrap: anywhere;
 }

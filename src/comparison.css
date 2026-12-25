@@ -18,9 +18,50 @@
   padding: 12px 18px;
   border-radius: 7px;
 }
-.match-head button:disabled {
-  cursor: progress;
-  opacity: 0.75;
+.match-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.match-head .match-secondary {
+  color: #efc479;
+  background: #2c271f;
+  border: 1px solid #66532e;
+}
+.match-head .match-secondary:hover {
+  background: #443823;
+}
+.match-opponent {
+  padding: 0;
+  margin: 18px 0 0;
+  background: transparent;
+  border: none;
+  align-items: flex-end;
+}
+.match-opponent label {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  color: #c3ccdd;
+}
+.match-opponent input {
+  width: 100%;
+  font-size: 16px;
+  padding: 10px 12px;
+}
+.match-opponent button:disabled { cursor: default; }
+@container (max-width:720px) {
+  .match-head { align-items: stretch; flex-direction: column; }
+  .match-actions > button { flex: 1; }
+}
+@container (max-width:430px) {
+  .match-actions, .match-opponent { flex-direction: column; align-items: stretch; }
 }
 .match h3,
 .match h4 {
@@ -207,10 +248,6 @@
   transform: rotate(180deg);
 }
 @container (max-width:540px) {
-  .match-head {
-    align-items: stretch;
-    flex-direction: column;
-  }
   .match-teams {
     gap: 6px;
   }

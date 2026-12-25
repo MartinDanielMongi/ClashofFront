@@ -34,11 +34,11 @@ function Metrics({ left, right }) {
   );
 }
 
-function Side({ team, own, editing, toggle }) {
+function Side({ team, label, editing, toggle }) {
   return (
     <div className="match-side">
       <span>
-        {own ? t('TU CLAN') : t('RIVAL')} · {team.tag}
+        {label} · {team.tag}
       </span>
       <h3>{team.name}</h3>
       <strong>
@@ -123,7 +123,7 @@ function Row({ left, right, rank }) {
   );
 }
 
-function Prediction({ data }) {
+function Prediction({ data, otherClan }) {
   const { model } = data;
   const [size, setSize] = useState(data.size);
   const [selections, setSelections] = useState({});
@@ -173,8 +173,8 @@ function Prediction({ data }) {
         </span>
       </div>
       <div className="match-teams">
-        <Side team={home} own editing={editing === 'home'} toggle={() => toggle('home')} />
-        <Side team={away} editing={editing === 'away'} toggle={() => toggle('away')} />
+        <Side team={home} label={otherClan ? t('CLAN 1') : t('TU CLAN')} editing={editing === 'home'} toggle={() => toggle('home')} />
+        <Side team={away} label={otherClan ? t('CLAN 2') : t('RIVAL')} editing={editing === 'away'} toggle={() => toggle('away')} />
       </div>
       {editing && <Exchange key={editing} team={editing === 'home' ? home : away} onSwap={change} />}
       <HelpHeading title={t("Promedios de los {} elegidos", size)} level="h4">
@@ -217,6 +217,7 @@ function Prediction({ data }) {
 
 export default function ClanComparison({ result }) {
   const { user, ready } = useAuth();
+  const [otherTag, setOtherTag] = useState(null);
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -224,26 +225,38 @@ export default function ClanComparison({ result }) {
   useEffect(() => () => pending.current?.abort(), []);
   if (!ready || result.mode !== 'live') return null;
   const clan = result.data;
+  const otherClan = otherTag !== null;
   const hint = !user
-    ? t('Iniciá sesión y vinculá tu aldea para comparar con tu clan.')
+    ? t('Iniciá sesión y vinculá tu aldea para comparar clanes.')
     : !user.emailVerified || !user.playerTag
       ? t('Entrá en «Mi aldea» para verificar tu correo y vincular tu aldea.')
-      : user.clanTag === clan.tag
-        ? t('Este es tu clan. Buscá otro clan para comparar.')
-        : clan.members < 5
-          ? t('El rival necesita al menos 5 miembros para comparar.')
-          : '';
-  async function compare() {
-    if (data) {
-      setData(null);
-      return;
+      : clan.members < 5
+        ? t('Cada clan necesita al menos 5 miembros para comparar.')
+        : '';
+  const canUseMine = user?.clanTag && user.clanTag !== clan.tag;
+  function close() {
+    pending.current?.abort();
+    setBusy(false);
+    setData(null);
+    setOtherTag(null);
+    setError('');
+  }
+  async function compare(event) {
+    event.preventDefault();
+    if (busy) return;
+    let path = 'compare/' + encodeURIComponent(clan.tag);
+    if (otherClan) {
+      const tag = '#' + otherTag.trim().replace(/^#/, '').toUpperCase();
+      if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) return setError('Ingresá un tag de clan válido.');
+      if (tag === clan.tag) return setError('Elegí dos clanes diferentes.');
+      path += '/' + encodeURIComponent(tag);
     }
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
     setError('');
     try {
-      const result = await request('compare/' + encodeURIComponent(clan.tag), undefined, 'GET', {
+      const result = await request(path, undefined, 'GET', {
         signal: controller.signal,
       });
       if (!controller.signal.aborted) setData(result);
@@ -258,28 +271,42 @@ export default function ClanComparison({ result }) {
       <div className="match-head">
         <div>
           <div className="eyebrow">{t("SIMULADOR DE GUERRA")}</div>
-          <h3>{t("Tu clan vs.")} {clan.name}</h3>
-          {!data && (
-            <p role="status">
-              {hint ||
-                (busy
-                  ? t('Consultando los perfiles de ambos clanes…')
-                  : t('Elegí el tamaño de la guerra y armá las dos alineaciones.'))}
-            </p>
-          )}
+          <h3>{data ? `${data.home.name} vs. ${data.away.name}` : `${clan.name} · ${clan.tag}`}</h3>
+          {(hint || busy) && <p role="status">{hint || t('Consultando los perfiles de ambos clanes…')}</p>}
         </div>
-        {!hint && (
-          <button type="button" disabled={busy} aria-expanded={!!data} onClick={compare}>
-            {busy ? t('Analizando…') : data ? t('Cerrar comparación') : error ? t('Reintentar') : t('Comparar con mi clan')}
+        {!hint && (data || otherClan || busy ? (
+          <button type="button" className="match-secondary" onClick={close}>
+            {data ? t('Cerrar comparación') : t('Cancelar')}
           </button>
-        )}
+        ) : (
+          <div className="match-actions">
+            {canUseMine && <button type="button" onClick={compare}>{t('Comparar con mi clan')}</button>}
+            <button type="button" className={canUseMine ? 'match-secondary' : undefined}
+              onClick={() => { setError(''); setOtherTag(''); }}>
+              {t('Comparar con otro clan')}
+            </button>
+          </div>
+        ))}
       </div>
+      {!hint && otherClan && !data && (
+        <form className="match-opponent" onSubmit={compare}>
+          <label>
+            {t('Tag del segundo clan')}
+            <input autoFocus autoComplete="off" spellCheck={false} placeholder="#2P8YQ9LG"
+              required disabled={busy} value={otherTag} onChange={event => {
+                setOtherTag(event.target.value.toUpperCase());
+                setError('');
+              }} />
+          </label>
+          <button disabled={busy || !otherTag.trim()}>{busy ? t('Analizando…') : t('Comparar')}</button>
+        </form>
+      )}
       {error && (
         <p role="alert" className="error">
           {t(error)}
         </p>
       )}
-      {data && !hint && <Prediction data={data} />}
+      {data && !hint && <Prediction data={data} otherClan={otherClan} />}
     </section>
   );
 }
