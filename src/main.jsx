@@ -54,12 +54,44 @@ function App() {
     document.title = t('Dark of Clans · Aldeas y clanes de Clash of Clans');
   }, [language]);
   const disclaimer = (
-    <a className="disclaimer" href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noreferrer">
-      {t("Proyecto independiente")} <span>{t("No afiliado a Supercell")}</span>
-    </a>
+    <div className="disclaimer">
+      <span>{t('Sitio no oficial, sin respaldo de Supercell.')}</span>
+      <a href={language === 'es' ? 'https://supercell.com/en/fan-content-policy/es/' : 'https://supercell.com/en/fan-content-policy/'}
+        target="_blank" rel="noreferrer">{t('Política para fans')}</a>
+      <div>
+        <a href="https://github.com/ClashKingInc/ClashKingAssets/tree/996a639ec887560bead815f76bc3942d1c931930"
+          target="_blank" rel="noreferrer">ClashKing Assets</a>
+        {' · '}
+        <a href="/ClashKing-LICENSE.txt" target="_blank" rel="noreferrer"
+          aria-label={t('Licencia de ClashKing Assets')}>GPLv3</a>
+      </div>
+    </div>
   );
   const { user, ready, sessionError, retrySession, actionPending } = useAuth();
   const [dialog, setDialog] = useState(actionPending ? 'login' : null);
+  const [linkTag, setLinkTag] = useState('');
+  const accountId = user?.id;
+  const linked = !!user?.playerTag;
+  // El enlace de verificación de correo puede abrirse en otra pestaña.
+  // Solo se recuerda el tag público elegido, asociado a la cuenta.
+  useEffect(() => {
+    if (!accountId) return;
+    const key = 'dark-of-clans.link.' + accountId;
+    if (linked) setLinkTag('');
+    try {
+      if (linked) localStorage.removeItem(key);
+      else if (linkTag) localStorage.setItem(key, JSON.stringify({ tag: linkTag, until: Date.now() + 3600000 }));
+      else {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.until > Date.now() && /^#[0289PYLQGRJCUV]{3,15}$/.test(saved.tag)) setLinkTag(saved.tag);
+        else localStorage.removeItem(key);
+      }
+    } catch { /* La selección también funciona sin almacenamiento local. */ }
+  }, [accountId, linked, linkTag]);
+  function clearLink() {
+    setLinkTag('');
+    try { localStorage.removeItem('dark-of-clans.link.' + accountId); } catch {}
+  }
   const openLogin = () => setDialog('login');
   useEffect(() => {
     if (ready && ((user && dialog === 'login') || (!user && dialog === 'settings'))) setDialog(null);
@@ -189,11 +221,13 @@ function App() {
             <AccountHome key={identity} />
           )}
           <Account
+            linkTag={linkTag}
+            clearLink={clearLink}
             active={current === 'account'}
             settings={hasSettings}
             open={user ? hasSettings && dialog === 'settings' : dialog === 'login' || dialog === 'invite'}
             invite={dialog === 'invite'}
-            onClose={() => setDialog(null)}
+            onClose={() => { setDialog(null); if (!user) clearLink(); }}
             onOpenLogin={openLogin}
           />
         </div>
@@ -204,7 +238,11 @@ function App() {
             openSettings={openSettings}
           />
         )}
-        {ready && current === 'explore' && <Explorer onSearchStart={skipInvite} />}
+        {ready && current === 'explore' && <Explorer onSearchStart={skipInvite} onLink={tag => {
+          setLinkTag(tag);
+          if (user) setView('account');
+          else openLogin();
+        }} />}
         {ready && canViewUsage && current === 'usage' && (
           <React.Suspense fallback={<p role="status">{t('Cargando…')}</p>}>
             <SiteUsage key={user.id} />

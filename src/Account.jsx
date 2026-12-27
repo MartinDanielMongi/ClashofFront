@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { request, useAuth } from './auth.jsx';
-import { HelpHeading } from './Help.jsx';
+import { LinkPreview, LinkGuide } from './VillageLink.jsx';
 import SignupInvite from './SignupInvite.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -31,9 +31,20 @@ function formatPlayerTag(event) {
   input.setCustomValidity('');
 }
 
-export default function Account({ open, invite, onClose, onOpenLogin, active, settings }) {
+export default function Account({ open, invite, onClose, onOpenLogin, active, settings, linkTag, clearLink }) {
   const dialog = useRef(null);
+  const setup = useRef(null);
+  const linkForm = useRef(null);
+  const startLink = () => {
+    const form = linkForm.current;
+    const target = form ? (form.elements.playerTag.value ? form.elements.gameToken : form.elements.playerTag) : setup.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center' });
+  };
   const { user, setUser, ready, setActionPending } = useAuth();
+  useEffect(() => {
+    if (linkTag && active && user?.emailVerified && !user.playerTag && linkForm.current) startLink();
+  }, [linkTag, active, user?.emailVerified, user?.playerTag]);
   const [mode, setMode] = useState('login');
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
@@ -135,6 +146,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
       onClick={() =>
         run(async () => {
           await request('logout', {});
+          clearLink();
           setUser(null);
           setClan(null);
           setNote('');
@@ -145,7 +157,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
     </button>
   );
   const content = (
-    <section className="panel account">
+    <section className="panel account" ref={setup} tabIndex={-1}>
       <div className="panel-title">
         <h3 id="account-title" tabIndex={-1}>
           {resetToken
@@ -153,7 +165,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
             : user
               ? user.playerTag
                 ? t('Ajustes de cuenta')
-                : t('Mi aldea')
+                : t('Vincular aldea')
               : mode === 'forgot'
                 ? t('Recuperar contraseña')
                 : mode === 'register'
@@ -168,6 +180,8 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
           logout
         )}
       </div>
+      {!user && linkTag && !resetToken && mode !== 'forgot' &&
+        <p className="gold">{t('Vincular aldea')} · {linkTag}</p>}
       {!ready ? (
         <p>{t("Cargando cuenta…")}</p>
       ) : resetToken ? (
@@ -321,16 +335,11 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
           ) : (
             <>
               {!settings && user.playerTag && <p>{t("Jugador vinculado:")} {user.playerTag}</p>}
-              {!user.playerTag && (
-                <HelpHeading title={t("Vincular aldea")} level="h3">
-                  <p>{t("Podés vincular tu aldea aunque estés sin clan.")}</p>
-                  <p><strong>{t("Tag del jugador.")}</strong> {t("Copialo desde tu perfil de Clash of Clans. Empieza con #, por ejemplo #2P8YQ9LG.")}</p>
-                  <p><strong>{t("Token del juego.")}</strong> {t("Abrí Ajustes → Más ajustes → Token de API → Mostrar. Copiá el token en el formulario para verificar que la aldea es tuya.")}</p>
-                </HelpHeading>
-              )}
+              {!user.playerTag && <LinkGuide />}
               {!user.playerTag && (
                 <form
-                  key={user.id}
+                  key={user.id + linkTag}
+                  ref={linkForm}
                   name="linkVillage"
                   autoComplete="off"
                   onSubmit={(event) => {
@@ -348,6 +357,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
                           tag: playerTag.value,
                           token: gameToken.value,
                         });
+                        clearLink();
                         setUser(result.user);
                         setMessage('Aldea verificada. Ya podés entrar a tu panel.');
                       } finally {
@@ -360,6 +370,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
                     {t("Tag del jugador")}
                     <input
                       name="playerTag"
+                      defaultValue={linkTag}
                       placeholder="#2P8YQ9LG"
                       autoComplete="off"
                       autoCapitalize="characters"
@@ -385,7 +396,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
                       maxLength={128}
                     />
                   </label>
-                  <button disabled={busy}>{t("Verificar y vincular")}</button>
+                  <button disabled={busy}>{busy ? t('Procesando…') : t("Verificar y vincular")}</button>
                 </form>
               )}
               {user.playerTag && user.isLeader && (
@@ -445,7 +456,11 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
       {settings && <div className="settings-footer">{logout}</div>}
     </section>
   );
-  if (user && !settings) return active ? content : null;
+  if (user && !settings) return active ? <>
+    {!resetToken && !verification && !user.playerTag && mode !== 'forgot' &&
+      <LinkPreview verified={user.emailVerified} onStart={startLink} />}
+    {content}
+  </> : null;
   return (
     <dialog
       className={settings ? 'login-modal settings-modal' : 'login-modal'}

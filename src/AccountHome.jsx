@@ -4,6 +4,7 @@ import { useAuth } from './auth.jsx';
 import useDashboard from './useDashboard.js';
 import ClanTools from './ClanTools.jsx';
 import VillageStandings from './VillageStandings.jsx';
+import { HelpHeading } from './Help.jsx';
 import './account-home.css';
 import './village-profile.css';
 
@@ -112,6 +113,38 @@ function PlayerBanner({ player, clan, role, membershipPending }) {
   );
 }
 
+function VillageRating({ rating }) {
+  const { score, provisional, parts, wars, defended } = rating;
+  const categories = [
+    ['army', 'Potencia ofensiva'], ['defense', 'Potencia defensiva'],
+    ['war', 'Rendimiento en guerras'], ['activity', 'Participación en el clan'],
+  ];
+  return (
+    <section className="panel village-rating">
+      <div className="score-ring" style={{ '--score': (score ?? 0) + '%' }}>
+        <strong>{formatNumber(score)}</strong><span>/100</span>
+      </div>
+      <div>
+        <HelpHeading title={t('Puntuación general')}>
+          <p>{t('Promedio de las categorías disponibles. La potencia ofensiva mide héroes (60 %), tropas (30 %) y hechizos (10 %).')}</p>
+          <p>{t('En las últimas 10 guerras con detalle medimos los ataques según el ayuntamiento rival, la destrucción y el uso de ataques. La participación es el porcentaje de ataques usados. La defensa mide los intentos que resististe.')}</p>
+          <p>{t('Se necesitan 3 guerras con ataques disponibles y 3 en las que te hayan atacado. Sin esos datos, la puntuación es provisional y no desbloquea Élite.')}</p>
+        </HelpHeading>
+        {provisional && <small>{t('Provisional · {} de 4 categorías', Object.values(parts).filter(Number.isFinite).length)}</small>}
+        <p>{t('Guerras jugadas: {} · Con defensas: {}', wars, defended)}</p>
+      </div>
+      <dl>
+        {categories.map(([key, label]) => (
+          <div key={key}>
+            <dt>{t(label)}</dt><dd>{formatNumber(parts[key])}</dd>
+            {parts[key] == null ? <span className="empty-score" /> : <progress aria-label={t(label)} value={parts[key]} max="100" />}
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function AccountHome() {
   const { user } = useAuth();
   const { result, loading, error, setVersion, role } = useDashboard({ village: true });
@@ -124,10 +157,11 @@ export default function AccountHome() {
       </div>}
       {result?.player && <>
         <PlayerBanner player={result.player} clan={result.data} role={role} membershipPending={result.membershipPending} />
+        {result.rating && <VillageRating rating={result.rating} />}
         <HeroRoster roster={result.player.heroes} />
-        {result.data && (result.standings
-          ? <VillageStandings key={result.data.tag} data={result.standings} />
-          : <div className="panel player-error">{t('No se pudieron cargar tus puestos en el clan.')} <button onClick={retry}>{t('Reintentar')}</button></div>)}
+        <VillageStandings key={result.data?.tag} data={result.standings} rewards={result.rewards} />
+        {result.data && !result.standings &&
+          <div className="panel player-error">{t('No se pudieron cargar tus puestos en el clan.')} <button onClick={retry}>{t('Reintentar')}</button></div>}
       </>}
       <ClanTools tab="village" overview />
     </section>

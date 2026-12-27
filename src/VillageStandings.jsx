@@ -11,6 +11,11 @@ const ranks = [
 ];
 
 const awards = {
+  verified: ['Aldea verificada', 'Vinculá tu aldea con el token del juego.', '#46bfaa', 'M2 13l4-4 4 4L19 3l4 4-13 14Z'],
+  conqueror: ['Conquistador', 'Ganá 5.000 ataques multijugador.', '#ec9151', 'M3 2l5 1 9 10 3-3 2 2-3 4 4 4-3 3-4-4-4 3-2-2 3-3L3 7Z'],
+  fortress: ['Fortaleza', 'Ganá 2.000 defensas multijugador.', '#6ab1ed', 'M2 3h4v4h4V3h4v4h4V3h4v8l-2 2v8h-6v-6h-4v6H4v-8l-2-2Z'],
+  warHero: ['Héroe de guerra', 'Conseguí 2.000 estrellas de guerra.', '#f2c14b', 'M12 1l3 7 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z'],
+  elite: ['Élite', 'Alcanzá 90 puntos con las cuatro categorías evaluadas.', '#be8af5', 'M1 5l6 5 5-8 5 8 6-5-3 12H4ZM4 19h16v3H4Z'],
   streak: ['Destructor', 'Conseguí 10 triples consecutivos.', '#e47835', 'm12 1 3.2 6.7L23 9l-5.5 5.4 1.3 7.6-6.8-3.6L5.2 22l1.3-7.6L1 9l7.8-1.3Z'],
   resisted: ['Muralla', 'Resistí tres ataques en una guerra antes de recibir un triple.', '#649bea', 'M2 3h4v4h4V3h4v4h4V3h4v7l-2 2v9h-6v-6h-4v6H4v-9l-2-2Z'],
   gifts: ['Generoso', 'Doná 5.000 tropas en una temporada.', '#49b092', 'M2 7h20v5H2ZM4 14h7v8H4Zm9 0h7v8h-7ZM6 2h4l2 4H8Zm12 0h-4l-2 4h4Z'],
@@ -18,7 +23,7 @@ const awards = {
   perfect: ['Impecable', 'Usá todos tus ataques en 10 guerras consecutivas en las que participes.', '#e1ab3d', 'M12 1 2 5v6q0 8 10 12 10-4 10-12V5Zm-1 16-5-5 2-2 3 3 5-6 2 2Z'],
 };
 
-function Medal({ id, earned }) {
+export function Medal({ id, earned }) {
   const [, , color, path] = awards[id];
   return (
     <svg className="medal" width="64" height="74" viewBox="0 0 64 74" aria-hidden="true">
@@ -36,13 +41,14 @@ function Medal({ id, earned }) {
 
 function Badges({ badges }) {
   const [selection, setSelection] = useState(null);
-  const current = badges.find(b => b.id === selection) ?? badges.find(b => b.best < b.goal) ?? badges[0];
+  const current = badges.find(b => b.id === selection) ?? badges[0];
   const unlocked = badges.filter(b => b.best >= b.goal).length;
   return (
     <section className="panel awards-panel">
       <div className="profile-section-title">
         <HelpHeading title={t('Logros e insignias')}>
-          <p>{t('Cada insignia conserva tu mejor marca observada en este clan. Los logros de guerra usan las últimas 10 guerras con detalle completo en cada actualización.')}</p>
+          <p>{t('Las insignias de la aldea te acompañan si cambiás de clan. Élite conserva tu mejor puntuación completa.')}</p>
+          <p>{t('Las insignias del clan conservan tu mejor marca en ese clan. Los logros de guerra usan las últimas 10 guerras con detalle completo en cada actualización.')}</p>
         </HelpHeading>
         <strong>{unlocked} / {badges.length}</strong>
       </div>
@@ -58,10 +64,10 @@ function Badges({ badges }) {
       </div>
       <div className="medal-detail" aria-live="polite">
         <div><strong>{t(awards[current.id][0])}</strong>
-          <span>{current.best >= current.goal ? t('Desbloqueada') : formatNumber(current.best) + ' / ' + formatNumber(current.goal)}</span>
+          <span>{current.best >= current.goal ? t('Desbloqueada') : current.best == null ? t('Sin historial') : formatNumber(current.best) + ' / ' + formatNumber(current.goal)}</span>
         </div>
         <p>{t(awards[current.id][1])}</p>
-        <progress aria-label={t(awards[current.id][0])} value={Math.min(current.best, current.goal)} max={current.goal} />
+        {current.best != null && <progress aria-label={t(awards[current.id][0])} value={Math.min(current.best, current.goal)} max={current.goal} />}
       </div>
     </section>
   );
@@ -75,10 +81,11 @@ function Movement({ change }) {
     title={label} aria-label={label}>{change === 0 ? '=' : (change > 0 ? '▲ ' : '▼ ') + Math.abs(change)}</span>;
 }
 
-export default function VillageStandings({ data }) {
+export default function VillageStandings({ data, rewards = [] }) {
+  const badges = [...rewards, ...(data?.badges ?? [])];
   return (
     <div className="village-standings">
-      <section className="panel rank-panel">
+      {data && <section className="panel rank-panel">
         <HelpHeading title={t('Tu puesto en el clan')}>
           <p>{t('Donaciones de la temporada y reputación de los miembros actuales. Las flechas comparan tu puesto con el de hace 7 días, cuando hay registro.')}</p>
           <p>{t('Ofensiva, defensa y estrellas usan las últimas 10 guerras normales y de liga con detalle. Hay {} disponibles.', data.wars)}</p>
@@ -100,8 +107,8 @@ export default function VillageStandings({ data }) {
             );
           })}
         </dl>
-      </section>
-      <Badges badges={data.badges} />
+      </section>}
+      {badges.length > 0 && <Badges badges={badges} />}
     </div>
   );
 }

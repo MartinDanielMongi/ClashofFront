@@ -18,6 +18,15 @@
 .site-usage h2 { font: 600 18px/1.3 Outfit, sans-serif; margin: 0; letter-spacing: -.25px; }
 .site-usage .help-heading { margin: 0; }
 .site-usage p { line-height: 1.5; }
+.site-usage .usage-linked { display: grid; grid-template-columns: auto auto minmax(80px, 1fr) auto; gap: 12px 22px; align-items: center; margin-top: 16px; }
+.usage-linked small { color: var(--muted); display: block; margin-top: 4px; }
+.usage-linked strong, .usage-linked b { font-size: 18px; color: var(--gold); }
+.usage-linked progress { width: 100%; height: 10px; accent-color: var(--gold); }
+@media (max-width: 950px) {
+  .site-usage .usage-linked { grid-template-columns: 1fr auto; gap: 8px; }
+  .usage-linked strong { white-space: nowrap; }
+  .usage-linked b { text-align: right; }
+}
 .usage-row, .usage-controls, .usage-period, .usage-dates {
   display: flex;
   align-items: center;

@@ -3,8 +3,10 @@ import ClanComparison from './ClanComparison.jsx';
 import ClanSearch from './ClanSearch.jsx';
 import React, { useEffect, useState } from 'react';
 import ClanOverview from './ClanOverview.jsx';
+import { useAuth } from './auth.jsx';
 
-export default function Explorer({ onSearchStart }) {
+export default function Explorer({ onSearchStart, onLink }) {
+  const { user } = useAuth();
   const [kind, setKind] = useState('clans'),
     [query, setQuery] = useState(null);
   const [result, setResult] = useState(null),
@@ -103,6 +105,16 @@ export default function Explorer({ onSearchStart }) {
                 </article>
               ))}
             </div>
+            {!user?.playerTag && result.mode === 'live' && player.tag && (
+              <section className="panel link-from-search">
+                <img src={'/village/th-' + player.townHallLevel + '.webp'} alt="" />
+                <div>
+                  <h3>{t('¿Esta es tu aldea?')}</h3>
+                  <p>{t('Descubrí tu puntuación y desbloqueá insignias con {}.', player.name)}</p>
+                </div>
+                <button type="button" onClick={() => onLink(player.tag)}>{t('Vincular esta aldea')}</button>
+              </section>
+            )}
           </>
         ))}
     </>

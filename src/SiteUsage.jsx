@@ -181,6 +181,15 @@ export default function SiteUsage() {
         {data.since && data.since > data.start && <span>{t('Datos desde el {}', date(data.since))}</span>}
       </div>
       <Totals data={data}/>
+      {data.linked != null && <section className="usage-box usage-linked">
+        <div>
+          <h2>{t('Cuentas con aldea vinculada')}</h2>
+          <small>{t('Total actual, independiente del período')}</small>
+        </div>
+        <strong>{t('{} de {}', formatNumber(data.linked), formatNumber(data.registered))}</strong>
+        <progress aria-label={t('Cuentas con aldea vinculada')} value={data.linked} max={data.registered || 1} />
+        <b>{percent(data.linked, data.registered)}</b>
+      </section>}
       <div className="usage-grid">
         <Trend key={data.days} data={data}/>
         <Countries data={data}/>

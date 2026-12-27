@@ -141,7 +141,7 @@
 .hero-card h3 { color: #f5f6fa; margin: 0; font: 600 15px/1.25 Outfit,sans-serif; flex: 1; }
 .hero-value { margin: 5px 0 9px; font-size: 12px; color: #b1bdd0; }
 .hero-value strong { font: 700 16px Outfit,sans-serif; color: #f7ca7d; }
-.hero-card progress, .medal-detail progress {
+.hero-card progress, .medal-detail progress, .village-rating progress {
   appearance: none;
   display: block;
   width: 100%;
@@ -157,9 +157,53 @@
 .account-home progress::-moz-progress-bar { background: #edb861; }
 .village-standings { display: grid; gap: 16px; grid-template-columns: 1fr 1.15fr; }
 .village-standings .panel { min-width: 0; margin: 0; padding: 18px 20px; background: #121824f7; border-radius: 12px; }
+.awards-panel:only-child { grid-column: 1/-1; }
+.medals button { overflow-wrap: anywhere; }
+.account-home .village-rating {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 20px 24px;
+  background: #121824f7;
+  border-radius: 12px;
+}
+.score-ring {
+  width: 92px;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,#151b26 84%,transparent 86%),conic-gradient(#f2bf62 var(--score),#303849 0);
+  color: #b8c4d9;
+  font: 500 12px Outfit,sans-serif;
+}
+.score-ring strong { font-size: 30px; color: #ffda90; line-height: 92px; }
+.village-rating h2 { margin: 0; font-size: 20px; }
+.village-rating small { color: #f3c679; }
+.village-rating p { font-size: 12px; color: #b8c4d9; margin: 5px 0 0; }
+.village-rating dl { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 25px; margin: 0 0 0 12px; }
+.village-rating dl > div { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 13px; color: #c9d4e6; }
+.village-rating dd { margin: 0; color: white; font-weight: 700; }
+.village-rating progress,.empty-score { grid-column: 1/-1; align-self: end; min-width: 0; }
+.empty-score { background: #303849; border-radius: 8px; height: 6px; }
+@container (max-width: 850px) {
+  .account-home .village-rating { grid-template-columns: auto 1fr; padding: 16px; gap: 14px; }
+  .village-rating dl { grid-column: 1/-1; margin: 0; gap: 12px; }
+}
+@container (max-width: 490px) {
+  .village-rating dl { grid-template-columns: 1fr; }
+  .village-rating h2 { font-size: 17px; }
+}
 .profile-section-title { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
 .profile-section-title strong { color: #e6bb6e; font-size: 13px; white-space: nowrap; }
 .rank-panel dl { margin: 10px 0 0; }
+@container (min-width: 951px) {
+  .rank-panel dl:has(> div) { display: grid; align-content: space-evenly; flex: 1; }
+  .village-standings .rank-panel { display: flex; flex-direction: column; }
+}
 .rank-panel dl > div, .rank-panel dd { display: flex; align-items: center; gap: 8px; }
 .rank-panel dl > div { justify-content: space-between; padding: 9px 0; font-size: 13px; }
 .rank-panel dl > div + div { border-top: 1px solid #2b3241; }
