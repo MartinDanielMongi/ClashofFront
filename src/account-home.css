@@ -33,97 +33,6 @@
   gap: 16px;
   container-type: inline-size;
 }
-.account-home .player-card {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  flex-wrap: wrap;
-  background: linear-gradient(110deg, #1c1917f5 5%, #101623db 34%, #10162399 50%, #111722ed 71%);
-  border-color: #4a4031;
-  overflow-wrap: anywhere;
-}
-.player-heading {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex: 1;
-  min-width: min(240px, 100%);
-}
-.player-badge {
-  display: grid;
-  place-content: center;
-  width: 66px;
-  flex: none;
-  height: 75px;
-  text-align: center;
-  background: linear-gradient(145deg, #f1c578, #b0813c);
-  color: #2b2115;
-  clip-path: polygon(50% 0, 100% 15%, 96% 70%, 84% 83%, 50% 100%, 16% 83%, 4% 70%, 0 15%);
-  font:
-    700 11px Outfit,
-    sans-serif;
-  letter-spacing: 0.07em;
-}
-.player-badge strong {
-  font-size: 26px;
-  line-height: 1.15;
-}
-.player-heading h1 {
-  font-size: 28px;
-  margin: 7px 0;
-  letter-spacing: -0.5px;
-}
-.player-clan {
-  font-size: 13px;
-  color: #c3cad7;
-}
-.player-stats {
-  display: flex;
-  gap: 24px;
-  margin: 0;
-  text-align: center;
-}
-.player-stats dt {
-  color: #acb6c7;
-  font-size: 12px;
-}
-.player-stats dd {
-  font:
-    600 21px Outfit,
-    sans-serif;
-  margin: 4px 0 0;
-}
-.account-home .village-activity { background: #111620f5; padding: 20px 22px; margin: 0; }
-.village-activity h3 { font: 600 19px Outfit,sans-serif; }
-.village-activity dl {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px 10px;
-  margin: 18px 0 0;
-}
-.village-activity dl > div { padding-left: 30px; position: relative; }
-.village-activity svg { position: absolute; left: 0; top: 2px; color: #e6b75f; }
-.village-activity dl > div:nth-child(n+3) svg { color: #90c8ff; }
-.village-activity dt { font-size: 12px; color: #bcc7d9; }
-.village-activity dd { margin: 3px 0 0; font: 600 19px Outfit,sans-serif; }
-.village-activity details { margin-top: 14px; border-top: 1px solid #2b3443; }
-.village-activity summary { color: #edc57f; cursor: pointer; padding-top: 12px; font-size: 13px; }
-.hero-level {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 70px;
-  align-items: center;
-  gap: 10px;
-  margin-top: 13px;
-  font-size: 12px;
-}
-.hero-level progress { accent-color: #e6b75f; width: 100%; height: 10px; }
-.hero-level strong { grid-column: 3; text-align: right; }
-@container (max-width:590px) {
-  .player-stats { display:grid; grid-template-columns: repeat(2,1fr); }
-  .account-home .village-activity { padding: 16px; }
-  .village-activity dl { grid-template-columns: repeat(2,1fr); }
-  .village-activity dl > div { padding-left: 24px; }
-}
 .settings-modal .account {
   overflow-wrap: anywhere;
 }
@@ -225,15 +134,6 @@
   }
 }
 @container (max-width:810px) {
-  .account-home .player-card {
-    background: linear-gradient(110deg, #1c1917f5, #101623d1 55%, #111722f5);
-  }
-  .player-stats {
-    order: 3;
-    width: 100%;
-    justify-content: space-around;
-    gap: 8px;
-  }
   .work-summary > div {
     padding: 12px;
   }
@@ -242,36 +142,7 @@
   }
 }
 @container (max-width:590px) {
-  .account-home .player-card,
-  .account-home .tools {
-    padding: 16px;
-  }
-  .account-home .player-card {
-    gap: 16px;
-  }
-  .player-heading {
-    min-width: 0;
-    gap: 10px;
-  }
-  .player-heading h1 {
-    font-size: 23px;
-  }
-  .player-heading .eyebrow {
-    letter-spacing: 1px;
-  }
-  .player-badge {
-    width: 52px;
-    height: 60px;
-  }
-  .player-badge strong {
-    font-size: 21px;
-  }
-  .player-stats dt {
-    font-size: 11px;
-  }
-  .player-stats dd {
-    font-size: 18px;
-  }
+  .account-home .tools { padding: 16px; }
   .account-home .work-summary {
     grid-template-columns: 1fr;
     gap: 8px;

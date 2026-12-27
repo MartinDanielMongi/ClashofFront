@@ -1,0 +1,253 @@
+.account-home .player-card {
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #665038;
+  background: #111722;
+  border-radius: 15px;
+}
+.player-banner {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2cqw, 28px);
+  padding: 14px 3% 14px 1%;
+  background:
+    linear-gradient(90deg, #0c111933 0%, #111722c9 28%, #101620ed 52%, #151a25d1),
+    linear-gradient(0deg, #101620bd, transparent 47%),
+    var(--scenery) left 42% / cover no-repeat, #161c28;
+}
+.hall-art {
+  position: relative;
+  flex: none;
+  width: clamp(138px, 17cqw, 196px);
+  height: 155px;
+  text-align: center;
+  background: radial-gradient(ellipse, #edb65254, transparent 68%);
+}
+.hall-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 7px #080910cd);
+}
+.hall-art strong {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #ffda90;
+  background: #241e19;
+  border: 1px solid #a47a3c;
+  font: 700 13px Outfit, sans-serif;
+  padding: 4px 13px;
+  border-radius: 6px;
+}
+.player-heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.village-tag { color: #e9be74; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
+.player-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 9px;
+  color: white;
+  font-size: clamp(28px, 3.4cqw, 40px);
+  letter-spacing: -.6px;
+}
+.player-xp {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 39px;
+  height: 40px;
+  background: center / contain no-repeat url('/village/xp.png');
+  text-shadow: 0 1px 3px #034474, 0 1px 1px #034474;
+  font: 800 13px Outfit,sans-serif;
+  letter-spacing: -.3px;
+}
+.player-affiliations { display: flex; flex-wrap: wrap; gap: 6px 18px; color: #d8dfed; font-size: 13px; }
+.player-affiliations span { display: flex; align-items: center; gap: 6px; }
+.player-affiliations img { width: 25px; height: 26px; object-fit: contain; }
+.player-stats {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  margin: 0;
+  width: 44%;
+  text-align: center;
+}
+.player-stats > div { display: flex; flex-direction: column; }
+.player-stats dt { font-size: 12px; color: #c5cddd; }
+.player-stats img { display: block; width: 40px; height: 35px; object-fit: contain; margin: 0 auto 8px; }
+.player-stats dd { margin: 3px 0 0; color: white; font: 700 23px Outfit,sans-serif; }
+.player-stats .player-league dd { font-size: clamp(14px, 1.6cqw, 18px); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.village-activity {
+  border-top: 1px solid #343845;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 16px 22px;
+}
+.village-activity > div { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.village-activity dt { display: flex; gap: 8px; align-items: center; color: #c0c9dc; font-size: 12px; }
+.village-activity dd { margin: 0; font: 600 16px Outfit,sans-serif; }
+.village-activity svg { flex: none; color: #edbc70; }
+.village-activity > div:nth-child(n+3) svg { color: #90c8ff; }
+.hero-roster h2, .village-standings h2 {
+  margin: 0;
+  color: #f2f5fa;
+  font: 600 20px Outfit,sans-serif;
+  letter-spacing: -.35px;
+}
+.hero-roster h2 { margin: 2px 0 10px; text-shadow: 0 1px 5px black; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(14%,1fr));
+  gap: 12px;
+}
+.hero-grid:has(> :only-child) { max-width: 230px; }
+.hero-grid:has(> :nth-child(2):last-child) { max-width: 480px; }
+.hero-grid:has(> :nth-child(3):last-child) { max-width: 740px; }
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  min-width: 0;
+  padding: 0 12px 15px;
+  background: #151b27;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb,var(--hero) 45%,#202630);
+  overflow: hidden;
+}
+.hero-art {
+  position: relative;
+  margin: 0 -12px 3px;
+  height: clamp(108px, 12cqw, 145px);
+  background: radial-gradient(ellipse at 48% 82%,var(--hero),transparent 86%),
+    linear-gradient(135deg, #202331, #131720);
+  overflow: hidden;
+}
+.hero-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 61%,#151b27); }
+.hero-art img { height: 149%; max-width: none; position: absolute; top: 6%; left: 50%; transform: translateX(-50%); }
+.hero-art .archer_queen { height: 155%; top: 5%; }
+.hero-art .barbarian_king { left: 56%; }
+.hero-art .grand_warden { left: 48%; height: 140%; }
+.hero-art .royal_champion { left: 48%; }
+.hero-art .minion_prince { height: 144%; }
+.hero-art .dragon_duke { left: 60%; }
+.hero-art b { font: 700 50px/2 Outfit,sans-serif; }
+.hero-card h3 { color: #f5f6fa; margin: 0; font: 600 15px/1.25 Outfit,sans-serif; flex: 1; }
+.hero-value { margin: 5px 0 9px; font-size: 12px; color: #b1bdd0; }
+.hero-value strong { font: 700 16px Outfit,sans-serif; color: #f7ca7d; }
+.hero-card progress, .medal-detail progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  background: #303849;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  accent-color: #edb861;
+}
+.account-home progress::-webkit-progress-bar { background: #303849; }
+.account-home progress::-webkit-progress-value { background: linear-gradient(90deg,#c68839,#ffdb8c); border-radius: 10px; }
+.account-home progress::-moz-progress-bar { background: #edb861; }
+.village-standings { display: grid; gap: 16px; grid-template-columns: 1fr 1.15fr; }
+.village-standings .panel { min-width: 0; margin: 0; padding: 18px 20px; background: #121824f7; border-radius: 12px; }
+.profile-section-title { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.profile-section-title strong { color: #e6bb6e; font-size: 13px; white-space: nowrap; }
+.rank-panel dl { margin: 10px 0 0; }
+.rank-panel dl > div, .rank-panel dd { display: flex; align-items: center; gap: 8px; }
+.rank-panel dl > div { justify-content: space-between; padding: 9px 0; font-size: 13px; }
+.rank-panel dl > div + div { border-top: 1px solid #2b3241; }
+.rank-panel dl > div:last-child { padding-bottom: 0; }
+.rank-panel dd { margin: 0; font-variant-numeric: tabular-nums; }
+.rank-panel dd strong { min-width: 30px; text-align: right; font-weight: 700; font-size: 15px; }
+.rank-panel dd small, .rank-value { color: #abb7cb; font-size: 12px; }
+.rank-panel dd small { min-width: 34px; }
+.rank-change { min-width: 32px; font-size: 11px; text-align: right; color: #a5b2c6; }
+.rank-change.up { color: #85dfae; }
+.rank-change.down { color: #ff9a8f; }
+.medals {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 4px;
+  margin: 14px -5px 12px;
+}
+.medals button {
+  padding: 4px 0 8px;
+  background: transparent;
+  font: 500 12px Outfit,sans-serif;
+  color: #c2cadd;
+  border-radius: 8px;
+  min-width: 0;
+  border: 1px solid transparent;
+}
+.medals button:hover { background: #232c3a; }
+.medals button[aria-pressed=true] { background: #2c271f; border-color: #785c37; color: #ffcf80; }
+.medals .medal { display: block; width: min(86%,60px); height: auto; margin: 0 auto 6px; }
+.medals .locked .medal { filter: grayscale(.83) brightness(.72); }
+.medals .earned .medal { filter: drop-shadow(0 2px 6px #edac3936); }
+.medal-detail { background: #0d131e; border-radius: 8px; padding: 12px 14px; }
+.medal-detail div { color: #ebc17b; display: flex; justify-content: space-between; font-size: 13px; gap: 6px; }
+.medal-detail span { color: #c3cde0; }
+.awards-panel .medal-detail p { color: #bcc8dc; margin: 5px 0 10px; font-size: 12px; line-height: 1.45; }
+@container (max-width:950px) {
+  .village-standings { grid-template-columns: minmax(0,1fr); }
+  .medals { gap: 8px; }
+  .village-activity > div { flex-direction: column; gap: 5px; }
+  .hero-grid { gap: 7px; }
+}
+@container (max-width:810px) {
+  .player-banner { flex-wrap: wrap; padding: 12px; background-size: cover,cover,cover; }
+  .player-stats { width: 100%; padding: 12px 0; }
+  .player-stats img { height: 26px; }
+  .player-stats dd { font-size: 19px; }
+  .hero-grid { grid-template-columns: repeat(auto-fit,minmax(25%,1fr)); gap: 10px; }
+  .hall-art { height: 128px; }
+  .village-activity { padding: 14px; }
+}
+@container (max-width:590px) {
+  .player-banner { gap: 9px; }
+  .player-stats { gap: 3px; }
+  .player-stats dt, .village-activity dt { font-size: 11px; }
+  .hall-art { width: 31%; height: 110px; }
+  .hall-art strong { font-size: 11px; padding: 3px 9px; }
+  .player-heading h1 { font-size: 23px; gap: 4px; }
+  .player-xp { width: 33px; height: 34px; font-size: 11px; }
+  .player-affiliations { font-size: 12px; flex-direction: column; }
+  .player-affiliations img { width: 20px; height: 20px; }
+  .village-activity { grid-template-columns: 1fr 1fr; gap: 12px 6px; }
+  .village-activity > div { align-items: flex-start; padding-left: 9px; }
+  .village-activity dd { margin-left: 27px; }
+  .hero-grid { gap: 6px; }
+  .hero-card { padding: 0 7px 10px; }
+  .hero-card h3 { font-size: 13px; }
+  .hero-value { font-size: 10px; }
+  .hero-value strong { font-size: 13px; }
+  .hero-art { margin-inline: -7px; height: 25cqw; }
+  .village-standings .panel { padding: 14px 12px; }
+  .village-standings h2 { font-size: 17px; }
+  .rank-panel dd { gap: 4px; }
+  .rank-panel dd small, .rank-panel dl > div { font-size: 12px; }
+  .rank-value { font-size: 11px; }
+  .medals { gap: 3px; }
+  .medals button { font-size: 10px; }
+}
+@container (min-width:345px) and (max-width:810px) {
+  .hero-grid:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6,1fr); }
+  .hero-grid:has(> :nth-child(5):last-child) > div { grid-column: span 2; }
+  .hero-grid:has(> :nth-child(5):last-child) > div:nth-child(4) { grid-column: 2 / span 2; }
+  .hero-grid:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; }
+}
+@container (max-width:344px) {
+  .hero-grid { grid-template-columns: repeat(2,1fr); }
+  .hero-art { height: 105px; }
+}
+@container (max-width:385px) {
+  .rank-panel dd small { display: none; }
+  .medals { grid-template-columns: repeat(3,1fr); }
+}

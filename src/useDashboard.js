@@ -2,7 +2,7 @@ import { t } from './i18n.js';
 import { useEffect, useState } from 'react';
 import { request, useAuth } from './auth.jsx';
 
-export default function useDashboard() {
+export default function useDashboard({ village = false } = {}) {
   const { user, setUser } = useAuth();
   const [result, setResult] = useState(null),
     [loading, setLoading] = useState(true),
@@ -13,7 +13,7 @@ export default function useDashboard() {
     setLoading(true);
     setError('');
     setResult(null);
-    request('dashboard', undefined, 'GET', { signal: controller.signal })
+    request(village ? 'dashboard?village=1' : 'dashboard', undefined, 'GET', { signal: controller.signal })
       .then((body) => {
         if (!controller.signal.aborted) {
           setResult(body);
@@ -33,7 +33,7 @@ export default function useDashboard() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [user.id, user.playerTag, version, setUser]);
+  }, [user.id, user.playerTag, version, setUser, village]);
   const role =
     { leader: t('Líder'), coLeader: t('Colíder'), admin: t('Veterano'), member: t('Miembro') }[result?.role] ?? t('Miembro');
   return { result, loading, error, version, setVersion, role };
