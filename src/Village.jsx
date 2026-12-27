@@ -4,6 +4,7 @@ import { schedule, remaining } from './schedule.js';
 import { useAuth } from './auth.jsx';
 import { HelpHeading } from './Help.jsx';
 
+const Collection = React.lazy(() => import('./Collection.jsx'));
 const stamp = (ms) => new Date(ms).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
 function VillageSummary({ plan, builders, lab, now }) {
   const next = builders[0];
@@ -46,7 +47,7 @@ const delivery = {
   failed: 'Falló el correo',
   silent: 'Solo en el panel',
 };
-export default function Village({ data: { plan, emailEnabled, alerts }, busy, save, reload, overview }) {
+export default function Village({ data: { plan, emailEnabled, alerts }, busy, save, reload, overview, collection }) {
   const { user } = useAuth();
   const finishedHeading = useRef(null);
   const [raw, setRaw] = useState(''),
@@ -54,14 +55,16 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
     [kind, setKind] = useState('Todos'),
     [now, setNow] = useState(Date.now);
   useEffect(() => {
+    if (collection) return;
     const update = () => setNow(Date.now());
+    update();
     const id = setInterval(update, 10000);
     document.addEventListener('visibilitychange', update);
     return () => {
       clearInterval(id);
       document.removeEventListener('visibilitychange', update);
     };
-  }, []);
+  }, [collection]);
   async function file(e) {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -88,14 +91,22 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
     }
     if (!value?.tag || !Array.isArray(value.buildings))
       return setError('Faltan el tag o los edificios de la exportación.');
-    // Solo salen del navegador los campos que necesita el planificador.
+    // Solo salen del navegador los campos necesarios para las mejoras y la colección.
     const clean = { tag: value.tag, timestamp: value.timestamp };
     for (const key of ['buildings', 'traps', 'units', 'troops', 'heroes', 'spells', 'siege_machines']) {
       if (value[key] === undefined) continue;
       if (!Array.isArray(value[key])) return setError('Datos inválidos en ' + key + '.');
       clean[key] = value[key].map((r) => ({ data: r?.data, lvl: r?.lvl, cnt: r?.cnt, timer: r?.timer }));
     }
-    if (await save('/import', clean, 'Aldea actualizada. Revisá los horarios estimados.')) setRaw('');
+    let hasLists = false;
+    for (const key of ['decos', 'decos2', 'obstacles', 'obstacles2']) {
+      if (value[key] === undefined) continue;
+      if (!Array.isArray(value[key])) return setError('Datos inválidos en ' + key + '.');
+      clean[key] = value[key].map((r) => ({ data: r?.data, cnt: r?.cnt }));
+      hasLists = true;
+    }
+    const message = hasLists ? 'Aldea y colección actualizadas.' : 'Aldea actualizada. Este JSON no incluye la colección.';
+    if (await save('/import', clean, message)) setRaw('');
   }
   async function manual(e) {
     e.preventDefault();
@@ -103,6 +114,41 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
       body = Object.fromEntries(new FormData(form));
     if (await save('/alerts', { ...body, due: new Date(body.due).getTime() }, 'Alerta programada.')) form.reset();
   }
+  const hasInventory = Object.keys(plan?.collection ?? {}).length > 0;
+  const importForm = (
+    <details open={collection ? !hasInventory : !plan && !alerts.length}>
+      <summary>{plan ? t('Actualizar exportación') : t('Importar aldea')}</summary>
+      <form onSubmit={sync}>
+        <p className="full">{t("En el juego, abrí Ajustes → Más ajustes → Exportación de datos → Copiar. Se actualizan las mejoras y la colección.")}</p>
+        <label className="full">
+          {t("JSON del jugador")}
+          <textarea
+            maxLength={262144}
+            placeholder={t("Pegá el contenido de la exportación")}
+            value={raw}
+            onChange={(e) => setRaw(e.target.value)}
+            required
+          />
+        </label>
+        <label className="wide">
+          {t("Archivo JSON")}
+          <input type="file" accept=".json,application/json,text/plain" onChange={file} />
+        </label>
+        <button disabled={busy || !raw.trim()}>{t("Importar JSON")}</button>
+        {error && (
+          <div className="error full" role="alert">
+            {t(error)}
+          </div>
+        )}
+        {plan && <p className="full">{t("Se reemplazan los avisos del JSON anterior. Los manuales se conservan.")}</p>}
+      </form>
+    </details>
+  );
+  if (collection) return (
+    <React.Suspense fallback={<p role="status">{t('Cargando…')}</p>}>
+      <Collection key={plan?.at} plan={plan}>{importForm}</Collection>
+    </React.Suspense>
+  );
   const choices = plan?.choices.filter((c) => kind === 'Todos' || c.kind === kind) ?? [];
   const { builders, lab, active, finished } = schedule(alerts, now);
   const timerLine = (a) => (
@@ -191,32 +237,7 @@ export default function Village({ data: { plan, emailEnabled, alerts }, busy, sa
       {!alerts.length && (!overview || plan) && (
         <p className="tool-empty">{t("Sin avisos programados. Importá tu aldea o agregá un temporizador manual.")}</p>
       )}
-      <details open={!plan && !alerts.length}>
-        <summary>{plan ? t('Actualizar exportación') : t('Importar aldea')}</summary>
-        <form onSubmit={sync}>
-          <label className="full">
-            {t("JSON del jugador")}
-            <textarea
-              maxLength={262144}
-              placeholder={t("Pegá el contenido de la exportación")}
-              value={raw}
-              onChange={(e) => setRaw(e.target.value)}
-              required
-            />
-          </label>
-          <label className="wide">
-            {t("Archivo JSON")}
-            <input type="file" accept=".json,application/json,text/plain" onChange={file} />
-          </label>
-          <button disabled={busy || !raw.trim()}>{t("Importar JSON")}</button>
-          {error && (
-            <div className="error full" role="alert">
-              {t(error)}
-            </div>
-          )}
-          {plan && <p className="full">{t("Se reemplazan los avisos del JSON anterior. Los manuales se conservan.")}</p>}
-        </form>
-      </details>
+      {importForm}
       <details>
         <summary>{t("Agregar alerta manual")}</summary>
         <form onSubmit={manual}>

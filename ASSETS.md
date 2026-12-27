@@ -8,6 +8,28 @@ Los ayuntamientos, retratos, iconos y escenarios de `public/village/` son recurs
 
 Los 34 archivos coinciden byte por byte con los de la revisión enlazada. [ClashKing pide crédito y declara GPLv3 para su repositorio](https://github.com/ClashKingInc/ClashKingAssets/blob/996a639ec887560bead815f76bc3942d1c931930/README.md). Se incluye una [copia de esa licencia](public/ClashKing-LICENSE.txt). Supercell conserva sus derechos sobre el contenido del juego.
 
+## Mi colección
+
+La mayoría de las imágenes en `public/collection/` son copias locales de `decorations/` y `obstacles/` de la misma revisión de ClashKing Assets. El script `node scripts/collection.mjs` genera el catálogo y descarga los WebP. Usa `static_data/decorations.json`, `static_data/obstacles.json` y `translations/ES.json`. Para los obstáculos comunes se consultaron los identificadores de [obstacles.csv](https://github.com/azurlul/assets/blob/7270bc4ad7a70b4798cf95f16088ce36a0406eb2/obstacles/game/obstacles.csv).
+
+Las imágenes estáticas y los nombres en inglés de [Shield Banner](https://clashtools.link/decotracker/sprites/18000241.webp?v=ed0a2bfa), [Super Dragon Skull](https://clashtools.link/decotracker/sprites/18000251.webp?v=6eb6c3e5) y [2026 Clashmas Tree](https://clashtools.link/decotracker/sprites/8000140.webp?v=65313369) provienen del [catálogo de Clash Deco Tracker](https://clashtools.link/decotracker/api/items). Se sirven localmente con traducciones propias al español.
+
+Se agrupan los identificadores que comparten imagen dentro de la misma aldea y tipo. Los temas son una clasificación editorial. El filtro de tienda y pases incluye la marca `pass_reward` del catálogo y puede coincidir con los eventos. No indica disponibilidad actual.
+
+### Años del filtro
+
+El generador cruza cada ID con el [catálogo de Clash Deco Tracker](https://clashtools.link/decotracker/api/items) según el tipo y la aldea. Para las variantes de un mismo diseño se muestra el primer año disponible en esa aldea. Los años en las claves internas del juego pueden preceder al lanzamiento. Por ejemplo, Fuegos artificiales es de 2018 y el Farol brillante de la aldea principal es de 2020 ([obstáculos de Año Nuevo lunar](https://www.clashmetic.com/obstacles)). El Farol brillante de la Base del constructor se conserva en 2019.
+
+Para los obstáculos comunes se toma la generación de la aldea en la que aparecieron. En la aldea principal se usa 2012 y para la [caja de gemas](https://clashfordummies.com/2015/02/10/clash-of-clans-complete-update-history/) se usa 2014. En la Base del constructor se distingue el [lanzamiento en 2017](https://supercell.com/en/games/clashofclans/blog/news/actual-welcome-to-the-builder-base/) de la [segunda fase en 2023](https://supercell.com/en/games/clashofclans/blog/news/builder-base-2-0-layouts-troop-levels-and-bob/). Se pueden consultar las listas de obstáculos de las versiones [9.24](https://github.com/Enjoyop/coc-assets/blob/0d0520468fed4fd8f2fc96ebef9c532fad14eb89/v9.24.16/logic/obstacles.csv) y [15.352](https://github.com/Enjoyop/coc-assets/blob/0d0520468fed4fd8f2fc96ebef9c532fad14eb89/v15.352.7/logic/obstacles.csv).
+
+Colección de manga se agrupa por el [evento de junio de 2026](https://supercell.com/en/games/clashofclans/blog/news/anime-fury-returns-season-2-hits-different/). La etiqueta de evento se reemplaza cuando se conoce el año de lanzamiento de la pieza.
+
+### Novedades automáticas
+
+Las 264 fichas de base se incluyen en la compilación. Al abrir Mi colección se agregan las novedades de `/api/auth/village/catalog`. Las imágenes nuevas se sirven desde MySQL mediante `/api/collection/images/<id>.webp`. La API consulta [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets/tree/main/assets) y el [catálogo de Clash Deco Tracker](https://clashtools.link/decotracker/api/items) sin enviar información de aldeas. Los nombres se muestran en inglés cuando falta una traducción.
+
+La sincronización diaria guarda los datos complementarios de la base en `collection_base_metadata`. Estas fichas se combinan por ID y aldea, sin contarlas como novedades, sustituir imágenes ni sobrescribir fechas revisadas. No se requiere ejecutar el generador ni volver a compilar el sitio. Si en el futuro se sustituye el catálogo de base, mantener alineada la lista de IDs de `backend/src/collection-base-ids.json` con los campos `ids` de `frontend/src/collection-catalog.json`.
+
 ## Guía de vinculación
 
 Las seis capturas de Mi perfil, Ajustes y Código API en español e inglés (`public/guide/`) fueron aportadas por el titular del proyecto. Se ve el tag público del jugador y el código API está oculto. Los subrayados, flechas y recuadros se superponen desde `src/VillageLink.jsx` y `src/village-link.css`, sin editar los archivos originales.

@@ -1,3 +1,22 @@
+.catalog-admin { margin-top: 16px; }
+.catalog-admin small { display: block; margin-top: 4px; }
+.catalog-admin dl, .catalog-admin ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  margin: 18px 0 12px;
+  padding: 0;
+}
+.catalog-admin dt { color: var(--muted); font-size: 12px; }
+.catalog-admin dd { margin: 5px 0 0; font-weight: 600; }
+.catalog-state { color: var(--gold); font-size: 13px; }
+.catalog-state.ok { color: #74d4b3; }
+.catalog-state.failed, .catalog-admin [role=alert] { color: #ffb5a9; }
+.catalog-admin details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.catalog-admin summary { color: var(--gold); cursor: pointer; }
+.catalog-admin ul { margin-bottom: 0; max-height: 300px; overflow-y: auto; }
+.catalog-admin li { display: flex; gap: 12px; align-items: center; overflow-wrap: anywhere; }
+.catalog-admin img { object-fit: contain; flex-shrink: 0; }
 .nav.usage-nav { display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 440px) {
   .mobile-nav:has(.usage-nav) { gap: 4px; justify-content: space-between; }

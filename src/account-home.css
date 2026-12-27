@@ -33,6 +33,7 @@
   gap: 16px;
   container-type: inline-size;
 }
+.account-home > .tool-nav { margin-bottom: 0; }
 .settings-modal .account {
   overflow-wrap: anywhere;
 }

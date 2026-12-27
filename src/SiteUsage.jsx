@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { request, useAuth } from './auth.jsx';
 import { t, locale, formatNumber } from './i18n.js';
 import { HelpHeading } from './Help.jsx';
+import CatalogAdmin from './CatalogAdmin.jsx';
 
 const date = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString(locale, {
   day: 'numeric', month: 'short', timeZone: 'UTC',
@@ -196,5 +197,6 @@ export default function SiteUsage() {
       </div>
       <Frequency data={data}/>
     </>}
+    <CatalogAdmin version={version} />
   </section>;
 }

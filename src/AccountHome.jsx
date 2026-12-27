@@ -1,5 +1,5 @@
 import { t, formatNumber } from './i18n.js';
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from './auth.jsx';
 import useDashboard from './useDashboard.js';
 import ClanTools from './ClanTools.jsx';
@@ -147,15 +147,26 @@ function VillageRating({ rating }) {
 
 export default function AccountHome() {
   const { user } = useAuth();
+  const [collection, setCollection] = useState(false);
   const { result, loading, error, setVersion, role } = useDashboard({ village: true });
   const retry = () => setVersion(v => v + 1);
   return (
-    <section className="account-home" aria-label={t('Resumen de mi aldea')}>
-      {loading && <div className="panel" role="status">{t('Cargando aldea…')} · {user.playerTag}</div>}
-      {error && <div className="panel player-error" role="alert">
+    <section className="account-home" aria-label={t('Mi aldea')}>
+      <nav className="tool-nav" aria-label={t('Mi aldea')}>
+        <button aria-pressed={!collection} onClick={() => setCollection(false)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z" /></svg>
+          {t('Resumen')}
+        </button>
+        <button aria-pressed={collection} onClick={() => setCollection(true)}>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 6v15" /></svg>
+          {t('Mi colección')}
+        </button>
+      </nav>
+      {!collection && loading && <div className="panel" role="status">{t('Cargando aldea…')} · {user.playerTag}</div>}
+      {!collection && error && <div className="panel player-error" role="alert">
         {t(error)} <button onClick={retry}>{t('Reintentar')}</button>
       </div>}
-      {result?.player && <>
+      {!collection && result?.player && <>
         <PlayerBanner player={result.player} clan={result.data} role={role} membershipPending={result.membershipPending} />
         {result.rating && <VillageRating rating={result.rating} />}
         <HeroRoster roster={result.player.heroes} />
@@ -163,7 +174,7 @@ export default function AccountHome() {
         {result.data && !result.standings &&
           <div className="panel player-error">{t('No se pudieron cargar tus puestos en el clan.')} <button onClick={retry}>{t('Reintentar')}</button></div>}
       </>}
-      <ClanTools tab="village" overview />
+      <ClanTools tab="village" overview collection={collection} />
     </section>
   );
 }

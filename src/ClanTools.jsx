@@ -31,7 +31,7 @@ export function ToolNav({ tab, change, canPlan }) {
     </nav>
   );
 }
-export default function ClanTools({ tab, clan, isLeader, overview = false }) {
+export default function ClanTools({ tab, clan, isLeader, overview = false, collection = false }) {
   const { setUser } = useAuth();
   const endpoint = tab === 'village' ? 'village' : 'tools/' + encodeURIComponent(clan.tag);
   const [data, setData] = useState(null),
@@ -92,7 +92,7 @@ export default function ClanTools({ tab, clan, isLeader, overview = false }) {
       {data && tab === 'rep' && <Reputation members={data.ranking} />}
       {data && tab === 'bases' && <Bases {...props} />}
       {data && tab === 'prizes' && <Prizes {...props} reload={() => reload((x) => x + 1)} />}
-      {data && tab === 'village' && <Village {...props} overview={overview} reload={() => reload((x) => x + 1)} />}
+      {data && tab === 'village' && <Village {...props} overview={overview} collection={collection} reload={() => reload((x) => x + 1)} />}
     </section>
   );
 }
