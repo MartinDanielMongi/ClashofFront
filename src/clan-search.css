@@ -1,0 +1,100 @@
+.clan-results {
+  margin: 16px 0 24px;
+  background: #111620f7;
+  border: 1px solid #303949;
+  border-radius: 12px;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.match .clan-results { margin-bottom: 0; }
+.clan-results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 15px 18px;
+  font-size: 15px;
+}
+.clan-results-heading label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 0;
+  margin-left: auto;
+  background: none;
+  color: #c6cede;
+  border: 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+.clan-results-heading input {
+  flex: none;
+  accent-color: #e6b75f;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.clan-results > p { padding: 0 18px 18px; margin: 0; color: #bdc7d8; font-size: 14px; }
+.clan-results-list { max-height: min(65dvh, 650px); overflow-y: auto; }
+.clan-option {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 88px 94px 94px 90px;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  background: transparent;
+  border-radius: 0;
+  color: #f1f4fa;
+  border-top: 1px solid #29303e;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.clan-option:disabled { cursor: default; }
+.clan-option:hover:disabled { background: transparent; }
+.clan-option:enabled:hover, .clan-option:focus-visible { background: #202838; outline-offset: -3px; }
+.clan-option small { display: block; color: #a9b5ca; font-size: 12px; margin-top: 3px; font-weight: 400; }
+.clan-emblem { width: 42px; height: 46px; display: grid; place-items: center; }
+.clan-emblem img { max-width: 100%; max-height: 46px; }
+.clan-emblem:not(:has(img:not([hidden])))::before {
+  content: "";
+  width: 33px;
+  height: 38px;
+  background: linear-gradient(90deg, #947342 50%, #775c35 50%);
+  clip-path: polygon(50% 0, 100% 15%, 93% 72%, 50% 100%, 7% 72%, 0 15%);
+}
+.clan-identity { overflow-wrap: anywhere; }
+.clan-identity strong { font: 600 17px Outfit,sans-serif; }
+.clan-level { justify-self: start; padding: 5px 9px; border-radius: 6px; font-size: 12px; background: #372e20; color: #f4ca7b; }
+.clan-choice { color: #edc47e; text-align: right; font-size: 13px; }
+.clan-more, .clan-search-link {
+  display: block;
+  padding: 10px 12px;
+  background: #1e2532;
+  color: #f1c879;
+  margin: 12px auto;
+}
+.clan-search-link { margin: -18px 0 16px; overflow-wrap: anywhere; }
+.match .clan-search-link { margin: 12px 0 0; }
+.clan-more:hover, .clan-search-link:hover { background: #2c3546; }
+@container (max-width: 700px) {
+  .clan-option {
+    grid-template-columns: 38px 1fr 1fr auto;
+    grid-template-areas: "badge identity identity level" "badge count points action";
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .clan-emblem { grid-area: badge; width: 36px; }
+  .clan-identity { grid-area: identity; }
+  .clan-level { grid-area: level; justify-self: end; }
+  .clan-count { grid-area: count; }
+  .clan-points { grid-area: points; }
+  .clan-choice { grid-area: action; align-self: end; }
+  .clan-count, .clan-points { font-size: 13px; }
+  .clan-results-heading { padding: 12px; }
+}
+@container (max-width: 390px) {
+  .clan-results-heading label { margin-left: 0; }
+  .clan-option { grid-template-areas: "badge identity identity level" "count count points action"; }
+}

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { request, useAuth } from './auth.jsx';
 import { simulate, swap } from './lineup.js';
 import { HelpHeading } from './Help.jsx';
+import ClanSearch from './ClanSearch.jsx';
 import './comparison.css';
 
 const number = (value) => value.toLocaleString(locale, { maximumFractionDigits: 1 });
@@ -217,7 +218,7 @@ function Prediction({ data, otherClan }) {
 
 export default function ClanComparison({ result }) {
   const { user, ready } = useAuth();
-  const [otherTag, setOtherTag] = useState(null);
+  const [otherClan, setOtherClan] = useState(false);
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -225,7 +226,6 @@ export default function ClanComparison({ result }) {
   useEffect(() => () => pending.current?.abort(), []);
   if (!ready || result.mode !== 'live') return null;
   const clan = result.data;
-  const otherClan = otherTag !== null;
   const hint = !user
     ? t('Iniciá sesión y vinculá tu aldea para comparar clanes.')
     : !user.emailVerified || !user.playerTag
@@ -234,18 +234,19 @@ export default function ClanComparison({ result }) {
         ? t('Cada clan necesita al menos 5 miembros para comparar.')
         : '';
   const canUseMine = user?.clanTag && user.clanTag !== clan.tag;
-  function close() {
+  function resetComparison() {
     pending.current?.abort();
     setBusy(false);
     setData(null);
-    setOtherTag(null);
     setError('');
   }
-  async function compare(event) {
-    event.preventDefault();
-    if (busy) return;
+  function close() {
+    resetComparison();
+    setOtherClan(false);
+  }
+  async function compare(otherTag) {
     let path = 'compare/' + encodeURIComponent(clan.tag);
-    if (otherClan) {
+    if (otherTag) {
       const tag = '#' + otherTag.trim().replace(/^#/, '').toUpperCase();
       if (!/^#[0289PYLQGRJCUV]{3,15}$/.test(tag)) return setError('Ingresá un tag de clan válido.');
       if (tag === clan.tag) return setError('Elegí dos clanes diferentes.');
@@ -280,26 +281,16 @@ export default function ClanComparison({ result }) {
           </button>
         ) : (
           <div className="match-actions">
-            {canUseMine && <button type="button" onClick={compare}>{t('Comparar con mi clan')}</button>}
+            {canUseMine && <button type="button" onClick={() => compare()}>{t('Comparar con mi clan')}</button>}
             <button type="button" className={canUseMine ? 'match-secondary' : undefined}
-              onClick={() => { setError(''); setOtherTag(''); }}>
+              onClick={() => { setError(''); setOtherClan(true); }}>
               {t('Comparar con otro clan')}
             </button>
           </div>
         ))}
       </div>
-      {!hint && otherClan && !data && (
-        <form className="match-opponent" onSubmit={compare}>
-          <label>
-            {t('Tag del segundo clan')}
-            <input autoFocus autoComplete="off" spellCheck={false} placeholder="#2P8YQ9LG"
-              required disabled={busy} value={otherTag} onChange={event => {
-                setOtherTag(event.target.value.toUpperCase());
-                setError('');
-              }} />
-          </label>
-          <button disabled={busy || !otherTag.trim()}>{busy ? t('Analizando…') : t('Comparar')}</button>
-        </form>
+      {!hint && otherClan && (
+        <ClanSearch opponent={clan.tag} onSelect={compare} onClear={resetComparison} busy={busy} selected={!!data} />
       )}
       {error && (
         <p role="alert" className="error">

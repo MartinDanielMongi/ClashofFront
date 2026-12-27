@@ -1,11 +1,11 @@
 import { t } from './i18n.js';
 import ClanComparison from './ClanComparison.jsx';
+import ClanSearch from './ClanSearch.jsx';
 import React, { useEffect, useState } from 'react';
 import ClanOverview from './ClanOverview.jsx';
 
 export default function Explorer({ onSearchStart }) {
   const [kind, setKind] = useState('clans'),
-    [tag, setTag] = useState(''),
     [query, setQuery] = useState(null);
   const [result, setResult] = useState(null),
     [error, setError] = useState(''),
@@ -45,12 +45,14 @@ export default function Explorer({ onSearchStart }) {
   return (
     <>
       <h1 className="explorer-title">{t("Buscar clan o jugador")}</h1>
-      <form
+      <ClanSearch
+        key={kind}
+        player={kind === 'players'}
         onFocus={onSearchStart}
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (tag.trim()) setQuery({ kind, tag: tag.trim() });
-        }}
+        onSelect={tag => setQuery({ kind, tag })}
+        onClear={clearSearch}
+        busy={busy}
+        selected={!!result}
       >
         <select
           aria-label={t("Tipo de búsqueda")}
@@ -63,18 +65,7 @@ export default function Explorer({ onSearchStart }) {
           <option value="clans">{t("Buscar clan")}</option>
           <option value="players">{t("Buscar jugador")}</option>
         </select>
-        <input
-          aria-label={t("Tag del clan o jugador")}
-          value={tag}
-          onChange={(event) => {
-            setTag(event.target.value);
-            if (!event.target.value.trim()) clearSearch();
-          }}
-          placeholder={t("#Tag del juego")}
-          required
-        />
-        <button disabled={busy || !tag.trim()}>{busy ? t('Consultando…') : t('Explorar →')}</button>
-      </form>
+      </ClanSearch>
       {error && (
         <p role="alert" className="error">
           {t(error)}
