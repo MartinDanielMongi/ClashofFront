@@ -27,13 +27,11 @@ for (const row of tracker) {
   releases.set(section + ':' + match[1], row.year);
 }
 
-// Los obstáculos naturales no aparecen en static_data. Agrupar variantes visuales
-// según VillageType y TID de obstacles/game/obstacles.csv (ver ASSETS.md).
+// Obstáculos naturales con imagen genérica de ClashKing.
 const groups = [
-  ['tree', 'Árbol', [0,5,13], [41,46,52]],
-  ['stone', 'Piedra', [1,2,3,11,12,14,15,16,17,18,19,20,24,25], [42,43,44,50,51,53,54,60,61,62,93,94,95,96,102]],
+  ['tree', 'Árbol', [], [41,46,52]],
   ['bush', 'Arbusto', [4], [45]],
-  ['trunk', 'Tronco', [6,7,10], [49]],
+  ['trunk', 'Tronco', [], [49]],
   ['mushroom', 'Seta', [8], [47]],
   ['gem_box', 'Caja de gemas', [30]],
   ['old_barbarian_statue', 'Antigua estatua de bárbaro', [], [55]],
@@ -42,12 +40,9 @@ const groups = [
   ['small_tree', 'Árbol pequeño', [], [58]],
   ['big_tree', 'Árbol grande', [], [59]],
   ['tall_grass', 'Hierba alta', [], [63,64]],
-  ['root', 'Raíz', [], [91,100]],
   ['large_root', 'Raíz grande', [], [92]],
-  ['small_root', 'Raíz pequeña', [], [97,98,99,101]],
   ['pond', 'Estanque', [], [103,104]],
   ['overgrown_pond', 'Estanque cubierto', [], [105]],
-  ['large_pond', 'Estanque grande', [], [106,107]],
 ];
 const items = new Map();
 function add(section, slug, ids, en, spanish, theme, year, shop) {
@@ -100,17 +95,61 @@ for (const [slug, name, home, builder = []] of groups) {
       slug.replaceAll('_', ' ').replace(/^\w/, c => c.toUpperCase()), name, 'common');
   }
 }
-// Fichas de 2026 que aún faltan en la revisión de ClashKing. Cuando se
+// El nombre del juego es común a varios diseños. El primer ID elige el sprite.
+// 24 y 25 repiten los diseños 11 y 12. Las piedras sin sprite confirmado
+// conservan la ficha genérica de su aldea para respetar las cantidades guardadas.
+for (const [offsets, en, es, version] of [
+  [[0], 'Pine Tree', 'Árbol de pino', 'fe18a037'],
+  [[5], 'Round Tree', 'Árbol redondo', '34551a7d'],
+  [[13], 'Three-Crowned Tree', 'Árbol de tres copas', 'ce955383'],
+  [[1,16,17,18,19,20], 'Stone', 'Piedra', '1b310ea9'],
+  [[2], 'Small Stone', 'Piedra pequeña', 'c4f3eef5'],
+  [[3], 'Flat Stone', 'Piedra plana', '68d39281'],
+  [[11,24], 'Large Stone Pile', 'Montón de piedras grandes', '6e729501'],
+  [[12,25], 'Small Stone Pile', 'Montón de piedras pequeñas', 'abb87921'],
+  [[14], 'Stone Pillar', 'Pilar de piedra', '4a46be9d'],
+  [[6], 'Trunk with Left Branch', 'Tronco con rama izquierda', '898d20ed'],
+  [[7], 'Trunk with Right Branch', 'Tronco con rama derecha', '632ebd9d'],
+  [[10], 'Fallen Trunk', 'Tronco caído', 'd6b122eb'],
+  [[42,43,54], 'Stone', 'Piedra', '1b310ea9'],
+  [[44], 'Flat Stone', 'Piedra plana', '68d39281'],
+  [[50], 'Large Stone Pile', 'Montón de piedras grandes', '6e729501'],
+  [[51], 'Small Stone Pile', 'Montón de piedras pequeñas', 'abb87921'],
+  [[53], 'Stone Pillar', 'Pilar de piedra', '4a46be9d'],
+  [[60], 'Mossy Stone', 'Piedra con musgo', '9a461031'],
+  [[61], 'Ivy-Covered Stones', 'Piedras con hiedra', '78fc048c'],
+  [[62], 'Mossy Stone Pillar', 'Pilar de piedra con musgo', 'c8c5df89'],
+  [[93], 'Cracked Crystal Stone', 'Piedra de cristal partida', '5e2e0c92'],
+  [[94], 'Crystal Stone Pile', 'Montón de piedras con cristal', '65642e04'],
+  [[95], 'Blue-Veined Stone', 'Piedra con vetas azules', 'de7fe11b'],
+  [[96], 'Crystal Stone Pillar', 'Pilar de piedra con cristales', '2c1111f8'],
+  [[102], 'Flat Crystal Stone', 'Piedra plana con cristales', 'b22b3d1e'],
+  [[91], 'Twisted Root', 'Raíz retorcida', '4f0b4e5d'],
+  [[100], 'Forked Root', 'Raíz bifurcada', 'e9fe70da'],
+  [[97], 'Small Root with Crystal', 'Raíz pequeña con cristal', '20fe0587'],
+  [[98], 'Curled Small Root', 'Raíz pequeña en espiral', 'c5134237'],
+  [[99], 'Cut Small Root', 'Raíz pequeña cortada', '533a0644'],
+  [[101], 'Arched Small Root', 'Raíz pequeña en arco', '00018c44'],
+  [[106], 'Large Pond with Heart Stone', 'Estanque grande con corazón', 'b474bd1d'],
+  [[107], 'Large Pond with Crystals', 'Estanque grande con cristales', '9cadfe64'],
+]) {
+  const ids = offsets.map(n => 8000000 + n);
+  const section = offsets[0] < 41 ? 'obstacles' : 'obstacles2';
+  const url = 'https://clashtools.link/decotracker/sprites/' + ids[0] + '.webp?v=' + version;
+  items.set(url, { section, ids, en, es, theme: 'common' });
+}
+// Fichas que aún faltan en la revisión de ClashKing. Cuando se
 // actualice la revisión, dejar que la ficha principal tenga prioridad.
 const catalogIds = new Set([...items.values()].flatMap(item => item.ids));
-for (const [id, section, en, es, theme, version] of [
-  [18000241, 'decos', 'Shield Banner', 'Estandarte de escudo', 'event', 'ed0a2bfa'],
-  [18000251, 'decos', 'Super Dragon Skull', 'Cráneo de superdragón', 'event', '6eb6c3e5'],
-  [8000140, 'obstacles', '2026 Clashmas Tree', 'Árbol de Clashvidad de 2026', 'christmas', '65313369'],
+for (const [id, section, en, es, theme, year, version] of [
+  [8000015, 'obstacles', 'Strange Stone', 'Piedra extraña', 'common', 2012, '75cecd0a'],
+  [18000241, 'decos', 'Shield Banner', 'Estandarte de escudo', 'event', 2026, 'ed0a2bfa'],
+  [18000251, 'decos', 'Super Dragon Skull', 'Cráneo de superdragón', 'event', 2026, '6eb6c3e5'],
+  [8000140, 'obstacles', '2026 Clashmas Tree', 'Árbol de Clashvidad de 2026', 'christmas', 2026, '65313369'],
 ]) {
   if (catalogIds.has(id)) continue;
   const url = 'https://clashtools.link/decotracker/sprites/' + id + '.webp?v=' + version;
-  items.set(url, { section, ids: [id], en, es, theme, year: 2026 });
+  items.set(url, { section, ids: [id], en, es, theme, year });
 }
 for (const entry of items.values()) {
   const years = entry.ids.map(id => releases.get(entry.section + ':' + id)).filter(Boolean);

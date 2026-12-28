@@ -14,7 +14,13 @@ La mayoría de las imágenes en `public/collection/` son copias locales de `deco
 
 Las imágenes estáticas y los nombres en inglés de [Shield Banner](https://clashtools.link/decotracker/sprites/18000241.webp?v=ed0a2bfa), [Super Dragon Skull](https://clashtools.link/decotracker/sprites/18000251.webp?v=6eb6c3e5) y [2026 Clashmas Tree](https://clashtools.link/decotracker/sprites/8000140.webp?v=65313369) provienen del [catálogo de Clash Deco Tracker](https://clashtools.link/decotracker/api/items). Se sirven localmente con traducciones propias al español.
 
-Se agrupan los identificadores que comparten imagen dentro de la misma aldea y tipo. Los temas son una clasificación editorial. El filtro de tienda y pases incluye la marca `pass_reward` del catálogo y puede coincidir con los eventos. No indica disponibilidad actual.
+La imagen de [Strange Stone](https://clashtools.link/decotracker/sprites/8000015.webp?v=75cecd0a) corresponde al ID `8000015` de Clash Deco Tracker (Large Stone). Se muestra como Piedra extraña en español, separada del resto de las piedras de la aldea principal.
+
+Los 33 diseños de árboles, piedras y troncos de la aldea principal y de piedras, raíces, raíces pequeñas y estanques grandes de la Base del constructor usan imágenes de [Clash Deco Tracker](https://clashtools.link/decotracker/). Los nombres descriptivos en inglés y español se eligieron para distinguir los diseños. El generador registra el ID y la versión de cada imagen.
+
+Se agrupan los identificadores que comparten imagen dentro de la misma aldea y tipo. Las piedras `8000024` y `8000025` comparten diseño con `8000011` y `8000012`, respectivamente. Para conservar las cantidades importadas, los ID sin imagen propia confirmada (`8000016` a `8000020`, `8000043` y `8000054`) siguen sumando en la ficha Piedra de su aldea.
+
+Los temas son una clasificación editorial. El filtro de tienda y pases incluye la marca `pass_reward` del catálogo y puede coincidir con los eventos. No indica disponibilidad actual.
 
 ### Años del filtro
 
@@ -26,7 +32,7 @@ Colección de manga se agrupa por el [evento de junio de 2026](https://supercell
 
 ### Novedades automáticas
 
-Las 264 fichas de base se incluyen en la compilación. Al abrir Mi colección se agregan las novedades de `/api/auth/village/catalog`. Las imágenes nuevas se sirven desde MySQL mediante `/api/collection/images/<id>.webp`. La API consulta [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets/tree/main/assets) y el [catálogo de Clash Deco Tracker](https://clashtools.link/decotracker/api/items) sin enviar información de aldeas. Los nombres se muestran en inglés cuando falta una traducción.
+Las 291 fichas de base se incluyen en la compilación. Al abrir Mi colección se agregan las novedades de `/api/auth/village/catalog`. Las imágenes nuevas se sirven desde MySQL mediante `/api/collection/images/<id>.webp`. La API consulta [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets/tree/main/assets) y el [catálogo de Clash Deco Tracker](https://clashtools.link/decotracker/api/items) sin enviar información de aldeas. Los nombres se muestran en inglés cuando falta una traducción.
 
 La sincronización diaria guarda los datos complementarios de la base en `collection_base_metadata`. Estas fichas se combinan por ID y aldea, sin contarlas como novedades, sustituir imágenes ni sobrescribir fechas revisadas. No se requiere ejecutar el generador ni volver a compilar el sitio. Si en el futuro se sustituye el catálogo de base, mantener alineada la lista de IDs de `backend/src/collection-base-ids.json` con los campos `ids` de `frontend/src/collection-catalog.json`.
 

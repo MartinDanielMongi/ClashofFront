@@ -5,6 +5,69 @@ import { inventory, filterCollection, completeDesign } from './collection.js';
 
 const empty = { decos: {}, obstacles: {}, decos2: {}, obstacles2: {} };
 
+test('Strange Stone cuenta como diseño independiente y conserva el ID de las exportaciones anteriores', () => {
+  const filters = { kind: 'obstacles', village: 'home', year: '2012', theme: 'common' };
+  const saved = { ...empty, obstacles: { 8000001: 3, 8000015: 2 } };
+  const { items, owned, badges, extra } = inventory(saved, [
+    { base: true, section: 'obstacles', ids: [8000015], es: 'Piedra', year: 2013 },
+  ]);
+  assert.equal(owned, 2);
+  assert.deepEqual(extra, []);
+  assert.deepEqual(badges, inventory(empty).badges);
+  for (const query of ['Strange Stone', 'Piedra extraña', '8000015']) {
+    const matches = filterCollection(items, { ...filters, query, status: 'owned' });
+    assert.deepEqual(matches.map(item => [item.ids, item.count]), [[[8000015], 2]]);
+  }
+  assert.equal(items.find(item => item.ids.includes(8000001)).count, 3);
+  const ordinary = inventory({ obstacles: { 8000001: 1 } });
+  assert.equal(filterCollection(ordinary.items, { ...filters, query: 'Strange Stone', status: 'missing' }).length, 1);
+});
+
+test('las colecciones guardadas distinguen los 33 diseños de los siete grupos por aldea y año', () => {
+  const groups = [
+    ['home', 2012, [0, 5, 13]],
+    ['home', 2012, [1, 2, 3, 11, 12, 14]],
+    ['home', 2012, [6, 7, 10]],
+    ['builder', 2017, [42, 44, 50, 51, 53, 60, 61, 62]],
+    ['builder', 2023, [93, 94, 95, 96, 102]],
+    ['builder', 2023, [91, 100]],
+    ['builder', 2023, [97, 98, 99, 101]],
+    ['builder', 2023, [106, 107]],
+  ];
+  const saved = { ...empty, obstacles: {}, obstacles2: {} };
+  for (const [village, , offsets] of groups) {
+    const counts = village === 'home' ? saved.obstacles : saved.obstacles2;
+    for (const n of offsets) counts[8000000 + n] = 2;
+  }
+  const { items, owned, extra } = inventory(saved, [
+    { base: true, section: 'obstacles2', ids: [8000093], year: 2017, es: 'Piedra' },
+  ]);
+  assert.equal(owned, 33);
+  assert.deepEqual(extra, []);
+  for (const [village, year, offsets] of groups) {
+    const matches = filterCollection(items, { village, year, kind: 'obstacles', theme: 'common', status: 'owned' });
+    const images = new Set();
+    for (const n of offsets) {
+      const id = 8000000 + n;
+      assert.equal(matches.find(item => item.ids[0] === id)?.count, 2, String(id));
+      images.add(readFileSync(new URL('../public/collection/' + id + '.webp', import.meta.url), 'base64'));
+    }
+    assert.equal(images.size, offsets.length);
+  }
+});
+
+test('las piedras con IDs alternativos conservan sus cantidades sin duplicar el progreso', () => {
+  const saved = { obstacles: { 8000011: 2, 8000024: 4, 8000025: 3, 8000016: 1 },
+    obstacles2: { 8000043: 1, 8000054: 2, 8000093: 5 } };
+  const { items, owned, extra } = inventory(saved);
+  assert.equal(owned, 5);
+  assert.deepEqual(extra, []);
+  const counts = filterCollection(items, { status: 'owned' }).map(item => [item.ids[0], item.count]);
+  assert.deepEqual(Object.fromEntries(counts), { 8000011: 6, 8000012: 3, 8000001: 1, 8000042: 3, 8000093: 5 });
+  const missing = filterCollection(items, { status: 'missing', year: '2023', query: '8000096' });
+  assert.equal(missing.length, 1);
+});
+
 test('el filtro de año cubre el catálogo completo y diferencia las dos aldeas', () => {
   const { items, years } = inventory({ ...empty, decos: { 18000208: 1 } });
   const byYear = years.flatMap(year => filterCollection(items, { year: String(year) }));
