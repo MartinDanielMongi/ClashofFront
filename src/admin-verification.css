@@ -1,0 +1,16 @@
+.authenticator-setup svg { display: block; margin: 12px auto; border-radius: 8px; }
+.authenticator-setup summary { color: #efc479; font-size: 13px; cursor: pointer; text-align: center; }
+.authenticator-setup code { user-select: all; overflow-wrap: anywhere; display: block; font-size: 12px; }
+.authenticator-setup details code { text-align: center; padding-top: 8px; }
+.authenticator-setup h4 { margin: 22px 0 0; }
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px,100%),1fr));
+  gap: 8px;
+  padding: 12px 6px;
+  background: #0e131c;
+  text-align: center;
+  border-radius: 8px;
+}
+.login-modal form label.codes-saved { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.login-modal form .codes-saved input { flex: none; width: 18px; height: 18px; accent-color: #efc479; }

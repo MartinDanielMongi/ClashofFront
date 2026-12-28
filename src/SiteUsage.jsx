@@ -3,6 +3,7 @@ import { request, useAuth } from './auth.jsx';
 import { t, locale, formatNumber } from './i18n.js';
 import { HelpHeading } from './Help.jsx';
 import CatalogAdmin from './CatalogAdmin.jsx';
+import SecurityPanel from './SecurityPanel.jsx';
 
 const date = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString(locale, {
   day: 'numeric', month: 'short', timeZone: 'UTC',
@@ -177,6 +178,7 @@ export default function SiteUsage() {
         </button>
       </div>
     </div>
+    {data && <SecurityPanel version={version} />}
     {error ? <p role="alert" className="error">{t(error)}</p> : !data ? <p role="status">{t('Cargando…')}</p> : <>
       <div className="usage-period">{date(data.start)} – {date(data.end)} · UTC
         {data.since && data.since > data.start && <span>{t('Datos desde el {}', date(data.since))}</span>}

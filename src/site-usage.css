@@ -1,4 +1,20 @@
 .catalog-admin { margin-top: 16px; }
+.security-panel { margin: 18px 0; }
+.security-panel .usage-row, .security-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.security-panel .usage-row { justify-content: space-between; }
+.security-summary { margin: 18px 0; color: var(--muted); }
+.security-summary b { color: var(--title); }
+.security-panel button { min-width: 0; padding: 8px 12px; font-size: 13px; }
+.security-panel summary { color: var(--gold); cursor: pointer; }
+.security-panel ul { max-height: 240px; margin: 12px 0 0; padding: 0; overflow-y: auto; }
+.security-panel li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px 16px; border-top: 1px solid var(--line); padding: 10px 0; }
+.security-panel time { color: var(--muted); font-size: 12px; }
+.security-panel .security-ok { color: #74d4b3; }
+.security-panel .security-warning { color: #ffb5a9; }
+@media (max-width: 580px) {
+  .security-panel li { grid-template-columns: 1fr auto; }
+  .security-panel time { grid-column: 1 / -1; }
+}
 .catalog-admin small { display: block; margin-top: 4px; }
 .catalog-admin dl, .catalog-admin ul {
   display: grid;

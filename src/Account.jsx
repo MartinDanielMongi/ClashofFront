@@ -4,6 +4,8 @@ import { LinkPreview, LinkGuide } from './VillageLink.jsx';
 import SignupInvite from './SignupInvite.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 
+const AdminVerification = React.lazy(() => import('./AdminVerification.jsx'));
+
 function actionToken(name) {
   return (
     new URLSearchParams(location.hash.slice(1)).get(name) || new URLSearchParams(location.search).get(name) || ''
@@ -46,6 +48,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
     if (linkTag && active && user?.emailVerified && !user.playerTag && linkForm.current) startLink();
   }, [linkTag, active, user?.emailVerified, user?.playerTag]);
   const [mode, setMode] = useState('login');
+  const [mfa, setMfa] = useState(null);
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false);
@@ -80,6 +83,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
     if (open && ready && !settings) dialog.current?.querySelector(invite ? 'h3' : 'input')?.focus();
   }, [open, ready, settings, invite]);
   function dismiss() {
+    if (busy && mfa) return;
     dialog.current?.querySelector('form')?.reset();
     switchMode('login');
     onClose();
@@ -97,6 +101,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
     }
   }
   function switchMode(next) {
+    setMfa(null);
     setMode(next);
     setError('');
     setMessage('');
@@ -108,8 +113,28 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
     await run(async () => {
       const result = await request(mode, { email: fields.get('email'), password: fields.get('password') });
       form.reset();
+      if (result.mfa) {
+        if (dialog.current?.open) setMfa(result.mfa);
+        return;
+      }
       setUser(result.user);
       setMessage(result.message || 'Sesión iniciada.');
+    });
+  }
+  function verifyFactor(code) {
+    run(async () => {
+      try {
+        const result = await request('mfa', { challenge: mfa.challenge, code });
+        if (result.setup) {
+          setMfa({ ...mfa, step: 'setup', setup: result.setup });
+          return;
+        }
+        setMfa(null);
+        setUser(result.user);
+      } catch (e) {
+        if (e.status === 410) setMfa(null);
+        throw e;
+      }
     });
   }
   function forgot(event) {
@@ -162,6 +187,7 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
         <h3 id="account-title" tabIndex={-1}>
           {resetToken
             ? t('Crear nueva contraseña')
+            : mfa ? t('Verificación en dos pasos')
             : user
               ? user.playerTag
                 ? t('Ajustes de cuenta')
@@ -224,6 +250,10 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
             {t("Solicitar otro enlace")}
           </button>
         </>
+      ) : mfa ? (
+        <React.Suspense fallback={<p>{t('Cargando…')}</p>}>
+          <AdminVerification challenge={mfa} busy={busy} onCode={verifyFactor} cancel={() => switchMode('login')} />
+        </React.Suspense>
       ) : !user || mode === 'forgot' ? (
         <>
           {mode === 'forgot' ? (
@@ -318,7 +348,11 @@ export default function Account({ open, invite, onClose, onOpenLogin, active, se
                       const result = await request('verify-email', { token: verification });
                       setUser(result.user);
                       setVerification('');
-                      setMessage('Correo verificado.');
+                      if (result.loginRequired) {
+                        switchMode('login');
+                        onOpenLogin();
+                        setMessage('Correo verificado. Iniciá sesión para configurar el autenticador.');
+                      } else setMessage('Correo verificado.');
                     })
                   }
                 >
